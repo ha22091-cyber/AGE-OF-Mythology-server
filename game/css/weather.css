@@ -1,0 +1,56 @@
+/*
+  WEATHER ON THE ROWS (js/ui/board.js switches it on): while a weather card hits a row, a picture lies over that row
+  on both sides of the board. Every row has two strips:
+    .row-weather  under the cards
+    .row-dust     over the cards, thin, so the cards look half hidden but stay readable
+  This file is the still version. css/weather-motion.css makes the sandstorm, the rain and the sunstroke move.
+
+  A NEW WEATHER LOOK (another weather, or another faction's): add a block like the sandstorm's below, with the ability id
+  from js/core/abilities.js. The pictures are 950 x 138: transparent at the top, with the weather along the bottom.
+*/
+.row-weather,
+.row-dust {
+	--x: 570;
+	--w: 950;
+	--h: 138;
+	display: block;
+	padding: 0;
+	overflow: hidden;
+	pointer-events: none; /* clicks and right-clicks go through to the cards */
+	opacity: 0;
+	transition: opacity 1s; /* the weather fades in, and fades out when the round ends */
+}
+
+.row-weather.active,
+.row-dust.active {
+	opacity: 1;
+}
+
+/* Each strip ends at the bottom of its row, and its transparent top reaches a little over the row above. */
+#op-siege-weather,  #op-siege-dust  { --y: -2; }
+#op-ranged-weather, #op-ranged-dust { --y: 129; }
+#op-close-weather,  #op-close-dust  { --y: 268; }
+#me-close-weather,  #me-close-dust  { --y: 416; }
+#me-ranged-weather, #me-ranged-dust { --y: 549; }
+#me-siege-weather,  #me-siege-dust  { --y: 687; }
+
+/* SANDSTORM (ranged rows) */
+.row-weather[data-weather="sandstorm"] {
+	background: url("../assets/weather/sandstorm.png") bottom / 100% 100% no-repeat;
+}
+
+/* SUNSTROKE (close rows) */
+.row-weather[data-weather="sunstroke"] {
+	background: url("../assets/weather/sunstroke.png") bottom / 100% 100% no-repeat;
+}
+
+/* RAIN (siege rows) */
+.row-weather[data-weather="rain"] {
+	background: url("../assets/weather/rain.png") bottom / 100% 100% no-repeat;
+}
+
+/* HAILSTORM (Geshtinanna's freeze, ranged + siege rows of a side with frozen units; js/ui/board.js).
+   PLACEHOLDER: frost.png is Gwent Classic's frost overlay (Witcher art), replace before publishing. */
+.row-weather[data-weather="freeze"] {
+	background: url("../assets/weather/frost.png") bottom / 100% 100% no-repeat;
+}

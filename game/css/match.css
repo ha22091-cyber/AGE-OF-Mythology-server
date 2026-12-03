@@ -1,0 +1,566 @@
+/*
+  MATCH SCREENS (js/ui/match-flow.js and the files it uses): the windows over the board (coin toss, redraw,
+  end screen), the banners, and the labels on the players' profiles (whose turn, Passed).
+*/
+
+/* ---------- Windows over the board ---------- */
+
+/* They fill the game frame and dim the board behind them. They sit above the board and the flying cards
+   (z-index 40, js/ui/animate.js), under the banners (80) and the picker (90), so right-click still works. */
+.overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 70;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: calc(28 * var(--px));
+	background: rgba(5, 8, 14, 0.8);
+	text-align: center;
+}
+
+.overlay h2 {
+	margin: 0;
+	font-size: calc(48 * var(--px));
+	letter-spacing: calc(2 * var(--px));
+	text-shadow: 0 0 calc(12 * var(--px)) rgba(0, 0, 0, 0.9);
+}
+
+.overlay p {
+	margin: 0;
+	min-height: 1.3em; /* keeps its space while empty, so nothing jumps when the text comes */
+	font-size: calc(28 * var(--px));
+	color: #e8dcc0;
+}
+
+/* The big buttons in these windows: like the board's buttons, bigger. */
+.overlay-button {
+	min-width: calc(180 * var(--px));
+	padding: calc(12 * var(--px)) calc(28 * var(--px));
+	border: calc(2 * var(--px)) solid #c9a45c;
+	border-radius: calc(10 * var(--px));
+	background: rgba(13, 27, 42, 0.95);
+	color: var(--color-sand);
+	font: inherit;
+	font-size: calc(28 * var(--px));
+	transition: box-shadow 0.15s, transform 0.1s;
+}
+
+.overlay-button:hover {
+	box-shadow: 0 0 calc(14 * var(--px)) rgba(212, 167, 90, 0.9);
+}
+
+.overlay-button:active {
+	transform: translateY(calc(2 * var(--px)));
+}
+
+/* ---------- The coin toss ---------- */
+
+/* A gold coin with two faces: heads (👑) in front, tails (📜) on the back. Your pictures can replace them later. */
+#coin {
+	position: relative;
+	width: calc(220 * var(--px));
+	height: calc(220 * var(--px));
+	transform-style: preserve-3d; /* the two faces stay back to back when it turns */
+}
+
+.coin-face {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff1c4, var(--color-sand) 55%, #8a6326);
+	box-shadow:
+		inset 0 0 0 calc(8 * var(--px)) #a37a35,
+		inset 0 0 0 calc(12 * var(--px)) #f3d48a,
+		0 calc(8 * var(--px)) calc(24 * var(--px)) rgba(0, 0, 0, 0.7);
+	font-size: calc(100 * var(--px));
+	backface-visibility: hidden; /* a face can't be seen from behind: the other face shows instead */
+}
+
+.coin-face.tails {
+	transform: rotateY(180deg);
+}
+
+.coin-buttons {
+	display: flex;
+	gap: calc(24 * var(--px));
+}
+
+/* The spin (1.6 seconds, the same as SPIN_MS in js/ui/coin-toss.js). It jumps up, turns 5 times (1800 degrees)
+   to land on heads, or 5 and a half times (1980) to land on tails. "forwards" keeps it there at the end. */
+#coin.heads {
+	animation: coin-heads 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+#coin.tails {
+	animation: coin-tails 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes coin-heads {
+	40% {
+		transform: translateY(calc(-140 * var(--px))) rotateY(1100deg);
+	}
+	to {
+		transform: rotateY(1800deg);
+	}
+}
+
+@keyframes coin-tails {
+	40% {
+		transform: translateY(calc(-140 * var(--px))) rotateY(1200deg);
+	}
+	to {
+		transform: rotateY(1980deg);
+	}
+}
+
+/* ---------- The redraw ---------- */
+
+/* Your hand, bigger than on the board (136 x 195 instead of 85 x 122). A card rises under the mouse. */
+#redraw-hand {
+	position: relative; /* the copies of swapped cards (js/ui/animate.js) are placed inside it */
+	display: flex;
+	gap: calc(12 * var(--px));
+}
+
+#redraw-hand .card {
+	--card-w: 136;
+	--card-h: 195;
+	transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#redraw-hand .card:hover {
+	transform: translateY(calc(-14 * var(--px)));
+	box-shadow: 0 0 calc(16 * var(--px)) rgba(255, 214, 120, 0.95);
+}
+
+/* ---------- The Genie's wish (js/ui/wish.js) ---------- */
+
+/* Step 1, the window: the wishes side by side, each a big button with its name, what it does and its cost. */
+#wish-list,
+#leader-mode-list {
+	display: flex;
+	gap: calc(24 * var(--px));
+}
+
+.wish-option {
+	width: calc(380 * var(--px));
+	padding: calc(24 * var(--px)) calc(22 * var(--px));
+	border: calc(2 * var(--px)) solid #c9a45c;
+	border-radius: calc(12 * var(--px));
+	background: rgba(13, 27, 42, 0.95);
+	color: var(--color-sand);
+	font: inherit;
+	cursor: pointer;
+	transition: box-shadow 0.15s, transform 0.1s;
+}
+
+.wish-option:hover:enabled {
+	box-shadow: 0 0 calc(18 * var(--px)) rgba(212, 167, 90, 0.9);
+	transform: translateY(calc(-4 * var(--px)));
+}
+
+/* A wish you can't pay for. */
+.wish-option:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* The wish's picture, at the top of its button, 3:2. Without a picture yet: a dashed frame with a short note.
+   (The picture file: `image` in WISHES, js/core/abilities.js.) */
+.wish-picture {
+	aspect-ratio: 3 / 2;
+	margin-bottom: calc(16 * var(--px));
+	display: grid;
+	place-items: center;
+	border: calc(2 * var(--px)) solid #c9a45c;
+	border-radius: calc(8 * var(--px));
+	background: rgba(0, 0, 0, 0.35) center / cover no-repeat;
+}
+
+.wish-picture span {
+	font-size: calc(18 * var(--px));
+	font-style: italic;
+	color: #9c8f7a;
+}
+
+/* No picture yet: the frame is dashed. */
+.wish-picture:has(span) {
+	border-style: dashed;
+	border-color: rgba(201, 164, 92, 0.5);
+}
+
+.wish-option h3 {
+	margin: 0 0 calc(12 * var(--px));
+	font-size: calc(32 * var(--px));
+}
+
+.wish-option p {
+	min-height: calc(90 * var(--px));
+	margin-bottom: calc(12 * var(--px));
+	font-size: calc(21 * var(--px));
+	line-height: 1.35;
+}
+
+/* Picture, name and text start at the top of every button; the cost sits at the bottom (margin-top: auto). */
+.wish-option {
+	display: flex;
+	flex-direction: column;
+}
+
+.wish-option > span {
+	margin-top: auto;
+}
+
+/* Scheherazade's tale (js/ui/play-card.js): the row's or the ability's icon at the top of its button. */
+.wish-option .tale-icon {
+	align-self: center;
+	width: calc(72 * var(--px));
+	height: calc(72 * var(--px));
+	margin-bottom: calc(12 * var(--px));
+	object-fit: contain;
+}
+
+.wish-option span {
+	font-size: calc(24 * var(--px));
+	font-weight: bold;
+	color: #f0c96a;
+}
+
+/* Step 2, the bar under your hand: the wish, the sum so far, and the two buttons. Above the cards (and the
+   flying ones, z-index 40), under the windows. */
+#wish-bar {
+	position: absolute;
+	left: calc(578 * var(--px));
+	top: calc(976 * var(--px));
+	width: calc(936 * var(--px));
+	z-index: 45;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(18 * var(--px));
+	font-size: calc(26 * var(--px));
+	font-weight: bold;
+	text-shadow: 0 0 calc(8 * var(--px)) #000;
+}
+
+#wish-bar .overlay-button {
+	min-width: 0;
+	padding: calc(6 * var(--px)) calc(20 * var(--px));
+	font-size: calc(22 * var(--px));
+}
+
+#wish-bar .overlay-button:disabled {
+	opacity: 0.4;
+	box-shadow: none;
+}
+
+/* A unit chosen for the sacrifice: a red edge and a red glow, and its colors fade. */
+.card.chosen {
+	outline: calc(4 * var(--px)) solid #ff5a45;
+	box-shadow: 0 0 calc(20 * var(--px)) calc(4 * var(--px)) rgba(255, 70, 50, 0.9);
+	filter: grayscale(0.7);
+}
+
+/* The sum on the Genie card, where a card's power is: "3/6". It turns green (.up, css/card.css) when it's enough. */
+.power-badge.wish-sum {
+	font-size: calc(9.5 * var(--u));
+}
+
+/* ---------- The end screen ---------- */
+
+#end-title {
+	font-size: calc(110 * var(--px));
+}
+
+#end-screen[data-result="victory"] #end-title {
+	color: #f0c96a;
+	text-shadow: 0 0 calc(30 * var(--px)) rgba(255, 200, 80, 0.7);
+}
+
+#end-screen[data-result="defeat"] #end-title {
+	color: #c8584c;
+}
+
+#end-rounds {
+	border-collapse: collapse;
+	font-size: calc(28 * var(--px));
+}
+
+#end-rounds td {
+	min-width: calc(160 * var(--px));
+	padding: calc(8 * var(--px)) calc(20 * var(--px));
+	border-bottom: calc(1 * var(--px)) solid rgba(201, 164, 92, 0.4);
+}
+
+/* The first line: the players' names. */
+#end-rounds tr:first-child td {
+	color: #e8dcc0;
+	font-size: calc(22 * var(--px));
+}
+
+/* The winner of each round: gold. */
+#end-rounds td.won {
+	color: #f0c96a;
+	font-weight: bold;
+}
+
+/* ---------- Banners ---------- */
+
+/* The layer covers the whole frame (so clicks wait while it shows); the strip is in the middle. */
+#banner {
+	position: absolute;
+	inset: 0;
+	z-index: 80;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* The strip: black, with a gold line above and below, the words in the middle. It opens and fades in, stays,
+   then fades out (the "banner" animation, just below).
+   Every banner looks the same, whoever it's about. (js/ui/banner.js still writes on #banner whose banner it is,
+   as data-faction and data-side: a future design can style a player's banners from those, with CSS only.) */
+.banner-strip {
+	padding: calc(22 * var(--px)) 0;
+	border-block: calc(2 * var(--px)) solid rgba(201, 164, 92, 0.7);
+	background: linear-gradient(to right, transparent, rgba(5, 8, 14, 0.93) 20%, rgba(5, 8, 14, 0.93) 80%, transparent);
+	text-align: center;
+	/* --banner-ms: how long the banner stays (js/ui/banner.js sets it) */
+	animation: banner var(--banner-ms) ease-in-out both;
+}
+
+#banner-title {
+	font-size: calc(58 * var(--px));
+	font-weight: bold;
+	letter-spacing: calc(3 * var(--px));
+}
+
+#banner-text {
+	margin-top: calc(6 * var(--px));
+	font-size: calc(26 * var(--px));
+	color: #e8dcc0;
+}
+
+#banner-text:empty {
+	display: none;
+}
+
+@keyframes banner {
+	from {
+		opacity: 0;
+		transform: scaleY(0.4);
+	}
+	15%,
+	85% {
+		opacity: 1;
+		transform: none;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+/* ---------- Profile labels ---------- */
+
+/* WHOSE TURN (made stronger on 2026-12-02, the reference's way: its .current-turn throws a wide goldenrod glow out
+   of the player box's left side). Our box touches the frame's left edge, so the same goldenrod band burns INSIDE its
+   left edge, with a gold rim and a glow around it that breathes, and a "Your turn" / "Their turn" tag over the box
+   (where "Passed" shows once a player has passed: a player who passed never has the turn). */
+.profile.active {
+	background:
+		linear-gradient(to right, rgba(218, 165, 32, 0.55), rgba(218, 165, 32, 0.12) 22%, transparent 45%),
+		linear-gradient(to right, rgba(0, 0, 0, 0.8), rgba(13, 27, 42, 0.7));
+	box-shadow:
+		inset calc(10 * var(--px)) 0 0 goldenrod,
+		inset 0 0 0 calc(2 * var(--px)) rgba(240, 201, 106, 0.95),
+		0 0 calc(26 * var(--px)) rgba(218, 165, 32, 0.8);
+	animation: turn-glow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes turn-glow {
+	from {
+		box-shadow:
+			inset calc(10 * var(--px)) 0 0 goldenrod,
+			inset 0 0 0 calc(2 * var(--px)) rgba(240, 201, 106, 0.95),
+			0 0 calc(14 * var(--px)) rgba(218, 165, 32, 0.5);
+	}
+	to {
+		box-shadow:
+			inset calc(10 * var(--px)) 0 0 goldenrod,
+			inset 0 0 0 calc(2 * var(--px)) rgba(240, 201, 106, 0.95),
+			0 0 calc(34 * var(--px)) rgba(218, 165, 32, 1);
+	}
+}
+
+/* The tag over the box whose turn it is: the same place and look as "Passed", in gold. */
+.profile.active::after {
+	position: absolute;
+	left: calc(18 * var(--px));
+	top: calc(-44 * var(--px));
+	padding: calc(4 * var(--px)) calc(14 * var(--px));
+	border: calc(1.5 * var(--px)) solid goldenrod;
+	border-radius: calc(6 * var(--px));
+	background: rgba(0, 0, 0, 0.85);
+	color: #f0c96a;
+	font-size: calc(22 * var(--px));
+	font-weight: bold;
+	letter-spacing: calc(1 * var(--px));
+	box-shadow: 0 0 calc(12 * var(--px)) rgba(218, 165, 32, 0.6);
+}
+
+#me-profile.active::after {
+	content: "Your turn";
+}
+
+#op-profile.active::after {
+	content: "Their turn";
+}
+
+/* WHO IS AHEAD (2026-12-02): the reference's gold laurel wreath (icon_high_score.png, The Witcher 3 art) around the
+   higher total score (js/ui/board.js toggles .leading). It fades in and out as the lead changes. Its size and place
+   are the reference's, measured from the score's box. */
+.total-score::before {
+	content: "";
+	position: absolute;
+	left: -46%;
+	top: -32%;
+	width: 195%;
+	height: 170%;
+	background: url("../assets/icons/icon_high_score.png") bottom / contain no-repeat;
+	pointer-events: none;
+	opacity: 0;
+	scale: 0.8;
+	transition: opacity 0.35s, scale 0.35s;
+}
+
+.total-score.leading::before {
+	opacity: 1;
+	scale: 1;
+}
+
+/* "Passed", just above the profile, once that player has passed this round. */
+.profile.passed::after {
+	content: "Passed";
+	position: absolute;
+	left: calc(18 * var(--px));
+	top: calc(-44 * var(--px));
+	padding: calc(4 * var(--px)) calc(14 * var(--px));
+	border: calc(1.5 * var(--px)) solid #c9a45c;
+	border-radius: calc(6 * var(--px));
+	background: rgba(0, 0, 0, 0.85);
+	font-size: calc(22 * var(--px));
+	font-weight: bold;
+	letter-spacing: calc(1 * var(--px));
+}
+
+/* The warning box (js/ui/warning.js), e.g. "Your deck isn't ready yet". Over everything: the picker (90) too. */
+#warning {
+	z-index: 110;
+}
+#warning-title {
+	color: #f0c96a;
+}
+#warning-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: calc(28 * var(--px));
+	line-height: 1.5;
+	color: #e8dcc0;
+}
+
+/* ---------- The Game Master (js/ui/game-master.js) ---------- */
+/* His button under Give up: gold, a little smaller. */
+#gm-button {
+	border-color: #f0c96a;
+	color: #f6dc98;
+	font-size: calc(18 * var(--px));
+}
+
+/* His panel: the same dark overlay as the end screen, two groups of buttons. */
+#gm-panel {
+	z-index: 105;
+	gap: calc(14 * var(--px));
+}
+
+#gm-panel p {
+	margin: 0;
+	font-size: calc(20 * var(--px));
+	color: #cfc7b4;
+}
+
+.gm-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: calc(12 * var(--px));
+	max-width: calc(1100 * var(--px));
+	padding: calc(14 * var(--px)) calc(20 * var(--px));
+	border: calc(1.5 * var(--px)) solid rgba(240, 201, 106, 0.35);
+	border-radius: calc(10 * var(--px));
+}
+
+.gm-group h3 {
+	flex-basis: 100%;
+	margin: 0 0 calc(4 * var(--px));
+	font-size: calc(18 * var(--px));
+	font-weight: normal;
+	letter-spacing: calc(3 * var(--px));
+	text-transform: uppercase;
+	text-align: center;
+	color: #f0c96a;
+}
+
+#gm-panel .overlay-button:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+/* ---------- Online: waiting for the other player ---------- */
+
+/* "Waiting for DuneWalker to redraw...": a thin strip at the top of the board, like a small banner
+   (js/ui/match-flow.js showStatus, js/ui/online-match.js). Above the windows (70), so "Connecting..." shows too;
+   clicks go through it. */
+#online-status {
+	position: absolute;
+	top: calc(28 * var(--px));
+	left: 50%;
+	z-index: 75;
+	padding: calc(10 * var(--px)) calc(48 * var(--px));
+	border-block: calc(2 * var(--px)) solid rgba(201, 164, 92, 0.7);
+	background: linear-gradient(to right, transparent, rgba(5, 8, 14, 0.93) 15%, rgba(5, 8, 14, 0.93) 85%, transparent);
+	font-size: calc(26 * var(--px));
+	color: #e8dcc0;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+/* The connection strip (2026-11-30, js/ui/online-match.js): "Connection lost, reconnecting...". Red, just under
+   the strip above, and it pulses gently so the player sees the game is still trying (not frozen). */
+#connection-status {
+	position: absolute;
+	top: calc(92 * var(--px));
+	left: 50%;
+	z-index: 75;
+	padding: calc(8 * var(--px)) calc(40 * var(--px));
+	border-block: calc(2 * var(--px)) solid rgba(220, 90, 70, 0.8);
+	background: linear-gradient(to right, transparent, rgba(60, 10, 8, 0.94) 15%, rgba(60, 10, 8, 0.94) 85%, transparent);
+	font-size: calc(24 * var(--px));
+	color: #ffd9cf;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+	animation: connection-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes connection-pulse {
+	50% {
+		opacity: 0.65;
+	}
+}

@@ -1,0 +1,112 @@
+/*
+  PHONES AND TABLETS (2026-12-01, Hamza: "the PC version stays as it is, and we add phones to it").
+  The game is ONE design on every device: the 16:9 frame (css/style.css) scales to the screen. A phone held sideways
+  gets the same board as a PC, only smaller. Held upright, the frame would be a thin strip, so a screen asks the
+  player to turn the phone. The rules below only match touch screens, so on a PC they change nothing:
+    (hover: none) and (pointer: coarse)   the main input is a finger: no mouse to hover, and it's not precise
+  The other phone parts are in JS: a long press opens the card view (js/ui/touch.js, since phones have no right-click),
+  and going fullscreen also locks Android sideways (js/ui/main-menu.js, goFullscreen).
+*/
+
+/* THE FRAME FITS BETWEEN THE BROWSER BARS. On a phone, 100vh is the screen's height WITHOUT the address bar, so while
+   the bar shows, the bottom of the board (your hand) was cut off. 100dvh ("dynamic") is the height you really see, and
+   it follows the bar as it comes and goes. On a PC both are the same. @supports: an old browser keeps style.css's. */
+@supports (height: 100dvh) {
+	:root {
+		--frame-width: min(100vw, 100dvh * 16 / 9);
+	}
+
+	html,
+	body {
+		height: 100dvh;
+	}
+}
+
+/* ---------- Touch screens only ---------- */
+@media (hover: none) and (pointer: coarse) {
+	/* No zooming by pinching or double-tapping: the game must stay one fixed frame. Lists (the lobby, the codex) still
+	   scroll with a finger: pan-x pan-y allows that. */
+	html {
+		touch-action: pan-x pan-y;
+	}
+
+	/* A long press must open OUR card view, not the phone's: no "Copy / Save image" bubble (iPhone), no text
+	   selection, no grey flash on every tap. */
+	#game {
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* Holding Pass or Give up: the finger may wobble a little without the browser taking it for a scroll and
+	   stopping the countdown (js/ui/board.js, holdToConfirm). */
+	.board-button {
+		touch-action: none;
+	}
+
+	/* The filter bars over a card collection (css/card-filter.css): bigger round buttons for a finger. */
+	.card-filter {
+		--filter-size: calc(62 * var(--px));
+	}
+
+	.card-filter-caption {
+		font-size: calc(22 * var(--px));
+	}
+}
+
+/* ---------- "Turn your phone sideways" ---------- */
+#rotate-screen {
+	display: none;
+}
+
+@media (orientation: portrait) and (hover: none) and (pointer: coarse) {
+	#rotate-screen {
+		position: fixed;
+		inset: 0;
+		z-index: 1000; /* over everything, the game's windows too */
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 4vw;
+		padding: 8vw;
+		background: radial-gradient(circle at 50% 40%, #1b2b3d, var(--color-night) 70%);
+		color: var(--color-sand);
+		font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+		text-align: center;
+	}
+
+	/* The game underneath doesn't need to be drawn (and can't be tapped by mistake). */
+	#game {
+		visibility: hidden;
+	}
+
+	#rotate-screen h2 {
+		margin: 0;
+		font-size: 7vw;
+		letter-spacing: 0.04em;
+	}
+
+	#rotate-screen p {
+		margin: 0;
+		font-size: 4.2vw;
+		opacity: 0.8;
+	}
+
+	/* A phone outline that turns a quarter to the right, waits, and turns back. */
+	.rotate-phone {
+		width: 30vw;
+		height: 30vw;
+		fill: none;
+		stroke: var(--color-sand);
+		stroke-width: 4;
+		stroke-linecap: round;
+		animation: rotate-phone 2.4s ease-in-out infinite;
+	}
+
+	@keyframes rotate-phone {
+		0%, 20% { transform: rotate(0deg); }
+		45%, 75% { transform: rotate(90deg); }
+		100% { transform: rotate(0deg); }
+	}
+}

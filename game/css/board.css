@@ -1,0 +1,453 @@
+/*
+  BOARD SCREEN
+  The board picture (assets/board/, set just below) is the background. Every slot on it (rows, hand, deck, ...)
+  has an HTML element on top: a "zone". A zone's position is its box on the picture, in pixels:
+  --x and --y (top-left corner), --w and --h (size).
+  New board picture? Make it 1920 x 1080 too, then re-measure the boxes (Paint shows the pixel under the mouse)
+  and open index.html?zones to see them.
+*/
+
+#board-screen {
+	background: url("../assets/board/boardvd.jpg") 0 0 / 100% 100% no-repeat;
+}
+
+.zone {
+	position: absolute;
+	left: calc(var(--x) * var(--px));
+	top: calc(var(--y) * var(--px));
+	width: calc(var(--w) * var(--px));
+	height: calc(var(--h) * var(--px));
+	/* What's inside (cards, a score) sits in the middle, side by side. Each card gets a column that is as wide
+	   as the card if there's room, and narrower if not: then the cards overlap instead of spilling out. */
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, max-content);
+	justify-content: center;
+	align-items: center;
+	column-gap: calc(2 * var(--px));
+	padding: calc(1 * var(--px)) calc(4 * var(--px));
+}
+
+/* When cards overlap, the last one lines up with the end of its column, so it doesn't poke out of the zone. */
+.zone > .card:last-child {
+	justify-self: end;
+}
+
+/* index.html?zones draws a dashed box around every zone. */
+.show-zones .zone {
+	outline: calc(2 * var(--px)) dashed magenta;
+}
+
+/* ---------- Where each zone goes ---------- */
+
+/* The 6 rows. Each row has a score gem, a special slot (horn icon) and the card area.
+   All rows share x and size (tall enough for a 122-high card); each row only sets its --y,
+   so the row's middle lines up with the middle of its score gem. */
+.row-score   { --x: 510; --w: 50;  --h: 124; }
+.row-special { --x: 574; --w: 128; --h: 124; }
+.row-cards   { --x: 708; --w: 808; --h: 124; }
+
+#op-siege-score,  #op-siege-special,  #op-siege  { --y: 12; }
+#op-ranged-score, #op-ranged-special, #op-ranged { --y: 143; }
+#op-close-score,  #op-close-special,  #op-close  { --y: 282; }
+#me-close-score,  #me-close-special,  #me-close  { --y: 430; }
+#me-ranged-score, #me-ranged-special, #me-ranged { --y: 563; }
+#me-siege-score,  #me-siege-special,  #me-siege  { --y: 701; }
+
+/* Left side */
+#op-leader  { --x: 136; --y: 74;  --w: 108; --h: 146; }
+#op-leader-crown { --x: 258; --y: 131; --w: 40; --h: 40; }
+#op-profile { --x: 0;   --y: 277; --w: 420; --h: 110; }
+#op-total   { --x: 428; --y: 307; --w: 50;  --h: 50; }
+#weather    { --x: 142; --y: 448; --w: 276; --h: 140; }
+#me-total   { --x: 429; --y: 709; --w: 50;  --h: 50; }
+#me-profile { --x: 0;   --y: 679; --w: 420; --h: 110; }
+#me-leader  { --x: 136; --y: 830; --w: 108; --h: 142; }
+#me-leader-crown { --x: 258; --y: 882; --w: 40; --h: 40; }
+#pass-button     { --x: 312; --y: 852; --w: 124; --h: 46; }
+#give-up-button  { --x: 312; --y: 906; --w: 124; --h: 46; }
+#gm-button       { --x: 312; --y: 962; --w: 124; --h: 38; } /* only a Game Master's board shows it */
+/* The opponent's hand, face down: right of their leader, where your side has Pass and Give up. */
+#op-hand    { --x: 304; --y: 84;  --w: 150; --h: 126; }
+
+/* Right side: discard pile (skull icon) and deck */
+#op-discard { --x: 1544; --y: 70;  --w: 110; --h: 146; }
+#op-deck    { --x: 1727; --y: 70;  --w: 110; --h: 146; }
+#me-discard { --x: 1544; --y: 830; --w: 110; --h: 142; }
+#me-deck    { --x: 1727; --y: 830; --w: 110; --h: 142; }
+
+/* Your hand */
+#me-hand    { --x: 578; --y: 842; --w: 936; --h: 124; }
+
+/* ---------- What the zones look like ---------- */
+
+/* Scores, written on the round gems of the board picture (same text sizes as the reference). */
+.row-score,
+.total-score {
+	color: #000;
+	font-weight: bold;
+	font-size: calc(35 * var(--px));
+	text-shadow: 0 0 calc(5 * var(--px)) #fff;
+}
+
+.total-score {
+	font-size: calc(44 * var(--px));
+}
+
+/* Player info: avatar on the left; name and lives on top, deck name and cards in hand below. */
+.profile {
+	grid-auto-flow: row;
+	grid-template-columns: auto 1fr auto;
+	align-content: center;
+	column-gap: calc(16 * var(--px));
+	row-gap: calc(8 * var(--px));
+	padding: 0 calc(18 * var(--px));
+	border-radius: 0 calc(10 * var(--px)) calc(10 * var(--px)) 0;
+	background: linear-gradient(to right, rgba(0, 0, 0, 0.8), rgba(13, 27, 42, 0.7));
+	font-size: calc(18 * var(--px));
+}
+
+/* A round picture with the player's first letter, until accounts have real avatars. */
+.profile-avatar {
+	grid-row: span 2;
+	width: calc(76 * var(--px));
+	height: calc(76 * var(--px));
+	display: grid;
+	place-items: center;
+	border: calc(3 * var(--px)) solid var(--color-sand);
+	border-radius: 50%;
+	background: radial-gradient(circle at 40% 35%, #3a5a7a, var(--color-night));
+	font-size: calc(36 * var(--px));
+	font-weight: bold;
+}
+
+.profile-name {
+	font-size: calc(26 * var(--px));
+}
+
+.profile-gems,
+.profile-hand {
+	justify-self: end;
+}
+
+/* Lives: a lit gem for every round you can still lose. A lost round breaks one: it turns into the cracked gem.
+   (2026-11-29: the red gem is the reference's icon_gem_on.png; the cracked one is our own, made from its grey gem.)
+   position: relative lets the shards fly out from the gem's middle (breakGems in js/ui/effects.js). */
+.gem {
+	position: relative;
+	display: inline-block;
+	width: calc(28 * var(--px));
+	height: calc(28 * var(--px));
+	margin-left: calc(6 * var(--px));
+	background: url("../assets/icons/icon_gem_on.png") center / contain no-repeat;
+}
+
+.gem.lost {
+	background-image: url("../assets/icons/icon_gem_broken.png");
+}
+
+/* One small red piece of a breaking gem. effects.js makes 8 of them and throws each one out in its own direction. */
+.gem-shard {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: calc(7 * var(--px));
+	height: calc(7 * var(--px));
+	background: #c8262c;
+	clip-path: polygon(50% 0, 100% 100%, 0 80%);
+	pointer-events: none;
+}
+
+/* The leader's ability marker, beside the leader (2026-12-01, Hamza: "use the same one from Gwent" until his own
+   icon comes): the reference's icon_leader_active.png (a gold crown on a red disc, The Witcher 3 art). Like Gwent's,
+   it shows while the leader's ability can still be used, and fades away once it has been used (board.js toggles
+   .ready). Your own icon later: put the file in assets/icons/ and change the url below. */
+.leader-crown {
+	background: url("../assets/icons/icon_leader_active.png") center / contain no-repeat;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.leader-crown.ready {
+	opacity: 1;
+}
+
+#me-leader.ready .card {
+	cursor: pointer;
+	box-shadow: 0 0 calc(14 * var(--px)) rgba(255, 200, 80, 0.8);
+	transition: transform 0.15s, box-shadow 0.15s;
+}
+
+#me-leader.ready .card:hover {
+	transform: translateY(calc(-6 * var(--px)));
+	box-shadow: 0 0 calc(20 * var(--px)) rgba(255, 214, 120, 1);
+}
+
+/* Scorching Embers on a row (The Red King): glowing crimson-orange border and a small turn-count flame badge. */
+.row-cards.embers {
+	border-radius: calc(8 * var(--px));
+	box-shadow:
+		inset 0 0 calc(18 * var(--px)) rgba(255, 70, 20, 0.45),
+		0 0 calc(12 * var(--px)) rgba(255, 80, 20, 0.65);
+}
+
+.row-cards.embers::after {
+	content: "🔥 " attr(data-embers);
+	position: absolute;
+	right: calc(8 * var(--px));
+	top: calc(6 * var(--px));
+	padding: calc(2 * var(--px)) calc(8 * var(--px));
+	border-radius: calc(10 * var(--px));
+	background: rgba(90, 18, 8, 0.85);
+	border: calc(1 * var(--px)) solid rgba(255, 130, 60, 0.8);
+	color: #ffd6a0;
+	font-size: calc(16 * var(--px));
+	font-weight: bold;
+	pointer-events: none;
+}
+
+/* Wailing Heads (2026-12-02): a cursed row. Violet glow, and a badge: the turns left before it bites, then "-1 each turn". */
+.row-cards.cursed {
+	border-radius: calc(8 * var(--px));
+	box-shadow:
+		inset 0 0 calc(18 * var(--px)) rgba(150, 60, 220, 0.45),
+		0 0 calc(12 * var(--px)) rgba(160, 70, 230, 0.6);
+}
+
+.row-cards.cursed::before {
+	content: "\1F631  Curse " attr(data-curse);
+	position: absolute;
+	left: calc(8 * var(--px));
+	top: calc(6 * var(--px));
+	padding: calc(2 * var(--px)) calc(8 * var(--px));
+	border-radius: calc(10 * var(--px));
+	background: rgba(40, 10, 70, 0.88);
+	border: calc(1 * var(--px)) solid rgba(190, 120, 255, 0.85);
+	color: #e8d4ff;
+	font-size: calc(16 * var(--px));
+	font-weight: bold;
+	pointer-events: none;
+	z-index: 3;
+}
+
+/* Pass and Give up, right of your leader. Give up has a red edge: it ends the match. */
+.board-button {
+	border: calc(1.5 * var(--px)) solid #c9a45c;
+	border-radius: calc(8 * var(--px));
+	background: rgba(13, 27, 42, 0.85);
+	color: var(--color-sand);
+	font: inherit;
+	font-size: calc(22 * var(--px));
+	transition: box-shadow 0.15s, transform 0.1s;
+}
+
+.board-button:hover {
+	box-shadow: 0 0 calc(10 * var(--px)) rgba(212, 167, 90, 0.8);
+}
+
+.board-button:active {
+	transform: translateY(calc(2 * var(--px)));
+}
+
+.board-button.give-up {
+	border-color: #a8443a;
+}
+
+.board-button.give-up:hover {
+	box-shadow: 0 0 calc(10 * var(--px)) rgba(200, 70, 60, 0.8);
+}
+
+/* While held down: the countdown number, bigger, with a stronger glow. */
+.board-button.holding {
+	font-size: calc(30 * var(--px));
+	font-weight: bold;
+	box-shadow: 0 0 calc(18 * var(--px)) rgba(212, 167, 90, 1);
+}
+
+.board-button.give-up.holding {
+	box-shadow: 0 0 calc(18 * var(--px)) rgba(200, 70, 60, 1);
+}
+
+/* The engine will switch a button off when it can't be used (e.g. Pass after you've passed). */
+.board-button:disabled {
+	opacity: 0.4;
+	box-shadow: none;
+}
+
+/* Deck: a stack of face-down cards (card size), with the number of cards left. The back's look - the color
+   and emblem of that player's faction - is in css/factions.css (the board writes data-faction on the deck). */
+.deck::before {
+	content: "";
+	width: calc(85 * var(--px));
+	height: calc(122 * var(--px));
+	border: calc(1.5 * var(--px)) solid #c9a45c;
+	border-radius: calc(4 * var(--px));
+	/* two more cards peeking out underneath */
+	box-shadow: calc(3 * var(--px)) calc(3 * var(--px)) 0 #2a1d10, calc(6 * var(--px)) calc(6 * var(--px)) 0 #140d07;
+}
+
+.deck.empty::before {
+	display: none;
+}
+
+.deck-count {
+	position: absolute;
+	left: 50%;
+	bottom: calc(10 * var(--px));
+	transform: translateX(-50%);
+	padding: 0 calc(10 * var(--px));
+	border-radius: calc(4 * var(--px));
+	background: rgba(0, 0, 0, 0.8);
+	font-size: calc(22 * var(--px));
+}
+
+/* THE OPPONENT'S HAND: one small card back for each card they hold (js/ui/board.js), spread like a fan.
+   Cards fly here from their deck, and out of here onto the board (js/ui/animate.js).
+   The fan: the board gives each card --tilt (how far it leans) and --rise (how much higher it sits), from its
+   place in the hand. The card's own box stays straight, and only the picture drawn in it (::before) leans. That
+   way the animations still measure a plain, straight box. */
+#op-hand {
+	display: flex; /* side by side, in the middle of the zone */
+	padding: 0;
+	column-gap: 0;
+}
+
+#op-hand .card {
+	--card-w: 50;
+	--card-h: 72;
+	flex: none;
+}
+
+/* Every card after the first lies partly over the one before it. --step is how far apart two cards sit (the
+   board works it out from how many there are). A card is 50 wide, so the margin is negative: it pulls the card
+   to the left, onto its neighbor. */
+#op-hand > .card + .card {
+	margin-left: calc((var(--step, 50) - 50) * var(--px));
+}
+
+#op-hand > .card-back {
+	overflow: visible;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+#op-hand > .card-back::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: calc(1.5 * var(--u)) solid #c9a45c;
+	border-radius: calc(5 * var(--u));
+	box-shadow: 0 calc(1 * var(--px)) calc(4 * var(--px)) rgba(0, 0, 0, 0.7);
+	transform-origin: 50% 0;
+	transform: translateY(calc(var(--rise, 0) * var(--px))) rotate(var(--tilt, 0deg));
+}
+
+/* A single card you've been shown (Reveal, the Genie's wish for sight) lies face up in the fan, lit, in front of
+   the backs around it. */
+#op-hand > .card.seen {
+	z-index: 1;
+	box-shadow: 0 0 calc(12 * var(--px)) rgba(255, 214, 120, 0.9);
+}
+
+/* Your hand: a card rises a little under the mouse, in front of the cards it overlaps. */
+#me-hand .card {
+	transition: transform 0.15s;
+}
+
+#me-hand .card:hover {
+	transform: translateY(calc(-10 * var(--px)));
+	z-index: 1;
+}
+
+/* Playing a card (js/ui/play-card.js): the card you picked up stays raised and glows, and every place it can
+   go glows too. Click a glowing place to play it there. */
+#me-hand .card.picked {
+	transform: translateY(calc(-24 * var(--px)));
+	box-shadow: 0 0 calc(16 * var(--px)) rgba(255, 214, 120, 0.95);
+	z-index: 2;
+}
+
+.zone.target {
+	border-radius: calc(8 * var(--px));
+	box-shadow:
+		inset 0 0 0 calc(2 * var(--px)) rgba(255, 214, 120, 0.85),
+		0 0 calc(14 * var(--px)) rgba(255, 200, 80, 0.6);
+	animation: glow 1.2s ease-in-out infinite alternate;
+}
+
+/* A weather card picked up (js/ui/play-card.js, showAffectedRows): the rows it will hit, on both sides, pulse with a
+   warning tint. Clear Weather: the rows it will free pulse light sky blue (.clears). They only show what will
+   happen: you still play the card on the weather box. --affected is the tint's color (red, green, blue). */
+.zone.affected {
+	--affected: 255, 110, 40;
+	border-radius: calc(8 * var(--px));
+	box-shadow:
+		inset 0 0 0 calc(2 * var(--px)) rgba(var(--affected), 0.85),
+		0 0 calc(14 * var(--px)) rgba(var(--affected), 0.5);
+	animation: affected-pulse 1.1s ease-in-out infinite alternate;
+}
+
+.zone.affected.clears {
+	--affected: 150, 210, 255;
+}
+
+@keyframes affected-pulse {
+	from {
+		background-color: rgba(var(--affected), 0.05);
+	}
+	to {
+		background-color: rgba(var(--affected), 0.24);
+	}
+}
+
+/* Scorch (2026-12-02): the cards it would burn glow red while you hold or hover the Scorch card (js/ui/play-card.js). */
+.card.doomed {
+	outline: calc(3 * var(--px)) solid rgba(255, 60, 20, 0.95);
+	animation: doomed-pulse 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes doomed-pulse {
+	from {
+		box-shadow: 0 0 calc(8 * var(--px)) rgba(255, 70, 20, 0.7);
+		filter: none;
+	}
+	to {
+		box-shadow: 0 0 calc(22 * var(--px)) rgba(255, 120, 30, 1);
+		filter: brightness(1.15) sepia(0.4) saturate(2) hue-rotate(-20deg);
+	}
+}
+
+/* The decoy: each unit on your rows it can swap with glows on its own. */
+.card.target {
+	cursor: pointer;
+	box-shadow: 0 0 calc(12 * var(--px)) rgba(255, 214, 120, 0.95);
+	outline: calc(2 * var(--px)) solid rgba(255, 214, 120, 0.85);
+}
+
+@keyframes glow {
+	from {
+		background-color: rgba(255, 214, 120, 0.05);
+	}
+	to {
+		background-color: rgba(255, 214, 120, 0.22);
+	}
+}
+
+/* The ♫ and speaker buttons (css/sound.css): under your leader, like the reference's ♫ beside its Pass button. */
+#board-sound { --x: 120; --y: 990; --w: 140; --h: 56; --sound-size: 40; column-gap: calc(14 * var(--px)); }
+
+/* PARALYSED (al-Jathoom), FROZEN (Geshtinanna) and WARDED (Seven-Eyed Bead) units, 2026-12-03 (ui/board.js). */
+.card.paralyzed { filter: grayscale(0.85) brightness(0.6); }
+.card.paralyzed::after { content: "💤"; position: absolute; top: 4%; right: 6%; font-size: 1.1em; pointer-events: none; z-index: 5; }
+.card.frozen { filter: saturate(0.5) brightness(1.05) hue-rotate(170deg); box-shadow: 0 0 10px 2px rgba(140, 210, 255, 0.85) inset; }
+.card.frozen::before { content: "❄️"; position: absolute; top: 4%; left: 50%; transform: translateX(-50%); font-size: 1em; pointer-events: none; z-index: 5; }
+.card.warded { box-shadow: 0 0 8px 2px rgba(40, 120, 255, 0.8); }
+/* THE THREE APPLES (2026-12-03): a doomed unit glows dark red and shows an apple with the turns it has left. */
+.card.apple-doomed { box-shadow: 0 0 10px 3px rgba(170, 0, 0, 0.9); }
+.card.apple-doomed::after { content: "\1F34E " attr(data-doom); position: absolute; bottom: 4%; right: 6%; padding: 0 0.3em; font-size: 0.9em; font-weight: bold; color: #fff; background: rgba(90, 0, 0, 0.85); border-radius: 0.4em; pointer-events: none; z-index: 5; }
+
+/* THROW AWAY (2026-12-03, ui/play-card.js): the button above your hand for a card that can't be played now. */
+#throw-away { position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%); z-index: 60; padding: 0.6em 1.2em; font: inherit; font-size: 1rem; color: #f3e6c4; background: #3a2a1a; border: 2px solid #c9a45c; border-radius: 0.6em; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6); cursor: pointer; }
+#throw-away:hover { background: #5a3d22; }
+#throw-away[hidden] { display: none; }

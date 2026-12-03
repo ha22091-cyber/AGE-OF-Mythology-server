@@ -1,0 +1,136 @@
+/*
+  HOW TO PLAY SCREEN (index.html #how-to-play-screen, js/ui/how-to-play.js): brief rules & board guide.
+  Reuses the dark palace backdrop and sand/bronze colors from the Codex and Main Menu.
+*/
+#how-to-play-screen {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	gap: calc(26 * var(--px));
+	padding: calc(28 * var(--px)) calc(64 * var(--px)) calc(20 * var(--px));
+	background:
+		radial-gradient(ellipse at 50% -10%, rgba(201, 164, 92, 0.2), transparent 55%),
+		radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.82) 100%),
+		linear-gradient(rgba(5, 4, 3, 0.78), rgba(5, 4, 3, 0.78)),
+		url("../assets/backgrounds/codex_palace_hall.jpg") center / cover no-repeat;
+	color: #d2c7b4;
+}
+
+#how-to-play-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(24 * var(--px));
+}
+
+#how-to-play-title {
+	display: flex;
+	align-items: baseline;
+	gap: calc(26 * var(--px));
+}
+
+#how-to-play-title h1 {
+	margin: 0;
+	font-size: calc(46 * var(--px));
+	font-weight: normal;
+	letter-spacing: calc(4 * var(--px));
+	color: var(--color-sand);
+}
+
+#how-to-play-back {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-size: calc(22 * var(--px));
+	color: #959595;
+	cursor: pointer;
+}
+
+#how-to-play-back:hover {
+	color: var(--color-sand);
+}
+
+#how-to-play-actions {
+	display: flex;
+	align-items: center;
+	gap: calc(22 * var(--px));
+}
+
+#how-to-play-codex {
+	padding: calc(10 * var(--px)) calc(22 * var(--px));
+	border: calc(1.5 * var(--px)) solid #b08a4a;
+	border-radius: calc(8 * var(--px));
+	background: linear-gradient(to bottom, rgba(78, 55, 22, 0.85), rgba(28, 19, 8, 0.92));
+	font: inherit;
+	font-size: calc(20 * var(--px));
+	color: var(--color-sand);
+	cursor: pointer;
+}
+
+#how-to-play-codex:hover {
+	box-shadow: 0 0 calc(16 * var(--px)) rgba(201, 164, 92, 0.45);
+	border-color: #e0bb62;
+}
+
+#how-to-play-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-rows: repeat(2, minmax(0, 1fr));
+	gap: calc(20 * var(--px));
+	align-content: stretch;
+}
+
+.htp-card {
+	display: flex;
+	flex-direction: column;
+	gap: calc(10 * var(--px));
+	padding: calc(22 * var(--px)) calc(24 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.35);
+	border-top: calc(3 * var(--px)) solid #b08a4a;
+	border-radius: calc(10 * var(--px));
+	background: rgba(8, 6, 4, 0.72);
+	box-shadow: 0 calc(8 * var(--px)) calc(24 * var(--px)) rgba(0, 0, 0, 0.55);
+}
+
+.htp-step {
+	margin: 0;
+	font-size: calc(14 * var(--px));
+	letter-spacing: calc(2 * var(--px));
+	text-transform: uppercase;
+	color: #b08a4a;
+}
+
+.htp-card h2 {
+	margin: 0;
+	font-size: calc(27 * var(--px));
+	font-weight: normal;
+	color: #f0e2c0;
+}
+
+.htp-card ul {
+	margin: 0;
+	padding-left: calc(20 * var(--px));
+	display: flex;
+	flex-direction: column;
+	gap: calc(10 * var(--px));
+	font-size: calc(18 * var(--px));
+	line-height: 1.45;
+	color: #d6cab6;
+}
+
+.htp-card strong {
+	font-weight: normal;
+	color: #f0e2c0;
+}
+
+.htp-codex-card {
+	border-color: rgba(201, 164, 92, 0.6);
+	background: radial-gradient(circle at top right, rgba(176, 138, 74, 0.16), rgba(8, 6, 4, 0.8));
+}
+
+#how-to-play-hint {
+	display: flex;
+	justify-content: space-between;
+	font-size: calc(16 * var(--px));
+	color: #7d715e;
+}
