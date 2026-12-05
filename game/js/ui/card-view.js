@@ -88,7 +88,7 @@ function bigCard(card) {
 }
 
 // The words under the card: its faction, row and power, who the character is, then what its ability does.
-function describeCard(card) {
+export function describeCard(card) {
 	const onlyFor = (card.onlyFor || []).map((f) => FACTIONS[f]?.name || f).join(" and ");
 	const neutral = onlyFor ? `Neutral (${onlyFor} decks only)` : "Neutral (any deck)";
 	const faction = card.faction === "neutral" ? neutral : (FACTIONS[card.faction]?.name || card.faction);

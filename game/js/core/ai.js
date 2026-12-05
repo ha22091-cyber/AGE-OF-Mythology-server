@@ -147,6 +147,9 @@ const PLANS = {
 // The move for `seat` right now, or null when it has nothing to do.
 export function chooseMove(match, seat, level = "hard") {
 	settings = AI_LEVELS[level] || AI_LEVELS.hard;
+	// It won the coin toss (2026-12-04): it lets the other player go first. Going second is the better seat in a
+	// row game: you see their card before you answer, and you can pass last.
+	if (match.phase === "first") return match.coinWinner === seat ? { type: "first", seat: seat, starts: other(seat) } : null;
 	if (match.phase === "redraw") return chooseRedraw(match, seat);
 	// A card to choose first (Resurrection): that comes before anything else.
 	if (match.phase === "play" && match.choice) {
@@ -275,6 +278,11 @@ function everyPlay(match, seat, now) {
 			const tried = tryOut(match, seat, move, now);
 			const option = { move: move, card: leader, gain: tried.gain, extra: tried.extra };
 			if (plan.extra) option.extra += plan.extra(now, option);
+			// The Red King's Scorching Embers do nothing at once (the fire bites on the next turns), so trying the move
+			// shows no gain. What it will be worth: each unit on that row loses up to 3 (2026-12-04).
+			if (leader.ability === "crimson_flame" && move.mode === "embers") {
+				option.extra += match[other(seat)].rows[move.row].filter(isTargetableUnit).reduce((sum, c) => sum + Math.min(3, powerOf(match, c, other(seat))), 0);
+			}
 			option.hold = Boolean(plan.hold);
 			option.until = plan.until || settings.holdUntil;
 			options.push(option);

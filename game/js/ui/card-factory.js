@@ -27,6 +27,7 @@ const ABILITY_ICONS = {
 	shapeshift: "card_ability_shapeshift.png", // v1.1: our own icon (a half-human, half-beast mask between two turning arrows). Shapeshift: shifts into a graveyard unit with +2 power
 	spy: "card_ability_spy.png", // Spy
 	buff: "card_ability_morale.png", // Morale Boost
+	rally: "card_ability_morale.png", // Rally (Kawa, 2026-12-04): a stronger buff, same icon
 	bond: "card_ability_bond.png", // Tight Bond
 	avenger: "card_ability_avenger.png", // Avenger (2026-11-16; this file is really a WebP picture with a .png name)
 	mimic: "card_ability_berserker.png", // Mimic (Gwent's Berserker) (2026-11-16)
@@ -38,7 +39,7 @@ const ABILITY_ICONS = {
 	burden: "card_ability_burden.png", // (2026-11-29, our own: a heavy weight, -1)
 	wailing: "card_ability_burden.png", // Wailing Heads (2026-12-02): the same -1 weight, reused (the curse takes points)
 	paralyze: "card_ability_possess.png", // Paralyse (al-Jathoom, 2026-12-03): the hooded spirit, reused (Hamza: reuse icons)
-	freeze: "card_ability_burden.png", // Underworld Winter (Geshtinanna, 2026-12-03): the -1 weight, reused until it has its own
+	freeze: "card_ability_frost.png", // Geshtinanna's frost: Gwent's frost snowflake (2026-12-04, Hamza; Witcher art, replace before publishing)
 	eye: "card_ability_eye.png", // An Eye for an Eye (2026-11-29, our own: Hammurabi's scales)
 	scribe: "card_ability_scribe.png", // Royal Scribe (2026-11-29, our own: a clay tablet and a reed pen)
 	muse: "card_special_horn.png", // Song of the Court (Oraib, 2026-12-02): the horn, since she works like one (reused icon)
@@ -66,7 +67,7 @@ const AGILE_ROW_ICON = "card_row_agile.png";
 const SPECIAL_ICONS = {
 	horn: "card_special_horn.png", // Commander's Horn
 	rain: "card_weather_rain.png", // Torrential Rain: the siege-row weather, the same as ours
-	sandstorm: "card_weather_fog.png", // Impenetrable Fog: Gwent's ranged-row weather, the same as our Sandstorm
+	sandstorm: "card_weather_storm.png", // Gwent's storm: blowing wind (2026-12-04, Hamza; was the fog icon; Witcher art, replace before publishing)
 	sunstroke: "card_special_sunstroke.png", // (2026-11-29, our own: a burning sun over heat waves)
 	scorch: "card_special_scorch.png", // Scorch (2026-11-16)
 	clear: "card_weather_clear.png", // Clear Weather (2026-11-16)
@@ -106,10 +107,10 @@ export function abilityIcon(ability, className = "ability-icon") {
 // What a card shows while its ability has no icon yet.
 const ABILITY_PLACEHOLDERS = {
 	summon: "👥", pack: "🐾", resurrection: "✨", graverobber: "💀", shapeshift: "🎭", spy: "🕵️", reveal: "👁️", steal: "🖐️", crimson_flame: "🔥", horn: "📯",
-	buff: "💪", bond: "🤝", pantheon: "✴️", wish: "🧞", sunstroke: "🥵", sandstorm: "🌪️", rain: "🌧️",
+	buff: "💪", rally: "💪", bond: "🤝", pantheon: "✴️", wish: "🧞", sunstroke: "🥵", sandstorm: "🌪️", rain: "🌧️",
 	possess: "👻", burden: "🧓", avenger: "🔁", mimic: "🐺", lovers: "💞", transform: "🌕", scorch: "🔥", kur: "💀", clear: "☀️", wailing: "😱", bead: "🧿",
 	lure: "🌀", destiny: "📜", eye: "⚖️", scribe: "📜", draw: "📜", gardens: "🌴", corpse_eater: "🦴", royal_command: "💪", vanguard: "🐎", pilfer: "🖐️",
-	paralyze: "💤", freeze: "❄️", doom: "🍎",
+	paralyze: "💤", freeze: "❄️", doom: "🍎", vow: "🩸",
 };
 
 // Remembers which card each element shows, so the card view knows what was right-clicked.

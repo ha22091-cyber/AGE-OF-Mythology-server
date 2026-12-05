@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 	<title>Age of Mythology</title>
 	<link rel="stylesheet" href="css/style.css">
 	<link rel="stylesheet" href="css/board.css">
@@ -224,6 +224,8 @@
 
 			<!-- RIGHT: the card you clicked. -->
 			<aside id="codex-detail" class="codex-panel"></aside>
+			<!-- PHONES ONLY (css/mobile.css): the card's panel slides up from the bottom; this closes it again. -->
+			<button id="codex-sheet-close" title="Close">✕</button>
 
 			<footer id="codex-hint">
 				<span>← → switch faction · click a card to learn who they are · F turn a two-sided card over · open Story for a beginner guide</span>
@@ -260,7 +262,7 @@
 					<h2>Deck &amp; starting hand</h2>
 					<ul>
 						<li>Choose <strong>1 Faction</strong> (for its passive perk), <strong>1 Leader</strong> (usable once per match), at least <strong>22 units</strong>, and at most <strong>10 special cards</strong>.</li>
-						<li>A coin toss picks who starts. Both players draw <strong>10 cards</strong> and may <strong>redraw up to 2</strong> before Round 1.</li>
+						<li>A coin toss: whoever wins it chooses who starts. Both players draw <strong>10 cards</strong> and may <strong>redraw up to 2</strong> before Round 1.</li>
 						<li>You do <strong>not</strong> refill your hand between rounds—save cards for Rounds 2 and 3.</li>
 					</ul>
 				</article>
@@ -589,6 +591,11 @@
 			<div class="coin-buttons" id="coin-buttons">
 				<button class="overlay-button" data-call="heads">Heads</button>
 				<button class="overlay-button" data-call="tails">Tails</button>
+			</div>
+			<!-- The toss's winner chooses who goes first (js/ui/coin-toss.js, askFirstChoice sets the words). -->
+			<div class="coin-buttons" id="first-buttons" hidden>
+				<button class="overlay-button" data-first="me">I go first</button>
+				<button class="overlay-button" data-first="op">Opponent goes first</button>
 			</div>
 			<p id="coin-text"></p>
 		</div>

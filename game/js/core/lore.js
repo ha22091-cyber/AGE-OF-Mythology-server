@@ -110,6 +110,14 @@ export const LORE = {
 		source: "Herodotus, 'Histories', Book III.",
 		unknown: "Imagine the sky turning brown at noon, the sun becoming a dim coin, and a roaring wall coming out of nowhere. With no idea of hot air, pressure or wind, people long ago could only explain it one way: something powerful was angry.\n\nIn Mesopotamia, winds belonged to gods and demons. In the Babylonian creation myth, the god Marduk beats the chaos monster Tiamat by driving the Evil Wind into her mouth. Pazuzu, king of the wind demons, was blamed for the burning wind that brought famine, locusts and fever. People still wore small Pazuzu heads as amulets, because a demon that strong could also scare other demons away.\n\nLater, desert storytellers said the spinning columns of dust that cross the sand, the dust devils, were jinn on the move, and travellers stepped out of their way.\n\nToday we know a sandstorm is strong wind lifting dry dust and sand. But to them it was the unknown, and they gave it a face.",
 	},
+	sunstroke: {
+		who: "The burning summer sun of Nergal.",
+		from: "Mesopotamian religion",
+		story: "Shamash was the kind face of the sun: the judge who saw everything and brought light and justice. Its cruel face belonged to Nergal, the god of the scorching midsummer sun, of plague and of war, who later became king of the underworld. When the heat killed the crops and men fell in the fields, the Babylonians said Nergal was walking the land.",
+		fact: "Summer days above 50 °C are not rare in southern Iraq, which makes it one of the hottest inhabited places on Earth.",
+		source: "The myth 'Nergal and Ereshkigal' and the Babylonian 'Epic of Erra'.",
+		unknown: "A soldier in old Iraq could feel the sun change from a friend into an enemy. At dawn it was Shamash, who watched over oaths and travellers. By noon in high summer the same sky could knock a strong man to the ground, make him dizzy, and stop his heart. Nobody knew why.\n\nSo they said a god had turned his anger on him. Nergal, the lord of the burning heat, also ruled fever and plague, and the people noticed that sickness and death came most in the hottest months. In the Epic of Erra, the god of scorched earth wakes up, and cities fall to war and ruin until he is calmed.\n\nToday we know sunstroke is the body overheating: when it can't sweat away the heat, the brain and heart begin to fail. Water and shade save lives. But to them it was the unknown, and they gave it a face.",
+	},
 	rain: {
 		who: "The rain and storm of Adad, the thunder god.",
 		from: "Mesopotamian religion",
@@ -431,8 +439,43 @@ export const LORE = {
 		fact: "Morgiana, the servant girl, is the real hero of the story: she saves Ali Baba's family three times, and he frees her and welcomes her into his family by marriage.",
 		source: "Antoine Galland, 'Les Mille et une nuits' (1704-1717); Andrew Lang, 'The Arabian Nights Entertainments' (1898).",
 	},
+	// THE FIVE FROM HAMZA'S "arab short" FILE (2026-12-05): his text, word for word. The file has no "Did you know?"
+	// and no "Read more", so these blocks have no fact and no source (the codex leaves those boxes out).
+	al_zir_salim: {
+		who: "Al-Zir Salim (Udayy ibn Rabi'ah): a legendary pre-Islamic warrior-poet of the Taghlib tribe whose grief over the murder of his brother Kulayb ignited the forty-year Basus War.",
+		from: "Epic poetry and legend · Arabia, Pre-Islamic era (Basus War)",
+		story: "Al-Zir Salim was once known less for battle than for wine, verse, and carefree nights among noble gatherings—until the day his brother Kulayb, lord of the tribes, was struck down in betrayal. In a single stroke, the poet vanished and an unrelenting avenger took his place. Swearing off comfort, wine, and peace, Al-Zir Salim turned his grief into a weapon that drove the Taghlib tribe into decades of merciless conflict against their kin of Bakr. Across deserts and blood-soaked plains, he fought with reckless fury, reciting fierce elegies over fallen warriors while refusing every offer of truce. In Arabian epic tradition, Al-Zir Salim stands as the ultimate emblem of tragic wrath and fraternal loyalty—a man consumed by a vow that outlived armies and scarred generations.",
+	},
+	abu_fanus: {
+		who: "Abu Fanus (\"Father of the Lantern\"): a deceptive desert jinn of Arabian folklore who manifests as a flickering flame or wandering lantern at night to lure travelers off safe paths into the trackless wastes.",
+		from: "Folklore and mythology · Arabian Peninsula and Levant, desert oral tradition",
+		story: "Abu Fanus appears when darkness settles over the open desert and the cold wind erases every familiar landmark from the sand. To a weary merchant or strayed rider, his light looks at first like salvation—the warm glow of a distant campfire, a caravan torch, or a lonely watchman's lantern swaying just beyond the next ridge. Yet whenever the traveler hurries toward the flame, the light drifts farther away, hopping across dunes and wadis in eerie silence until stars and trails alike lose all meaning. Old desert lore warns that Abu Fanus rarely strikes with claws or steel; instead, he lets thirst, panic, and endless circles finish what a single false spark began. Those who survive the night speak of a faint ember dancing just out of reach—a reminder that in the deep desert, the brightest light is often the deadliest trap.",
+	},
+	bahlol: {
+		who: "Bahlol (also spelled Bahlul): a famous wise-fool figure from Abbasid lore known for sharp-tongued parables, feigned madness, and piercing truths that slip past guards and rulers alike.",
+		from: "History and folklore · Iraq and Middle East, Abbasid era",
+		story: "Bahlol walked the streets of Baghdad in ragged clothes, appearing at first glance like a wandering madman who cared little for wealth, rank, or convention. Yet beneath his wild look and odd remarks lay a quick mind that saw through courtly flatteries and hidden schemes with unsettling clarity. Rulers and nobles often tolerated him near their councils because no one suspected a ragged fool of gathering secrets or judging their actions. With a single riddle, a sudden laugh, or an uninvited comment in a crowded hall, Bahlol exposed hypocrisy and planted doubts that lingered long after he wandered away. In legend, his apparent harmlessness was his greatest cover, letting him move freely where spies with drawn daggers would never survive.",
+	},
+	phoenix: {
+		who: "The 'Anqa, the giant legendary bird of Arabic lore, the Arab world's phoenix (al-'Anqa' is also the Arabic word for the phoenix).",
+		from: "Arabic folklore · Pre-Islamic and medieval Arabia",
+		story: "Old Arab tales speak of the 'Anqa, a bird so huge it could carry off an elephant, living at the far edges of the world where no traveller could follow. Over the centuries it became the Arab world's phoenix: a bird of fire that lives for hundreds of years, then burns in its own nest and is reborn from the ashes, young again. Because nobody had ever seen one, Arabic speakers counted the 'Anqa among the three impossible things, with the ghoul and the loyal friend.",
+		fact: "'Anqa' mughrib', 'the 'Anqa that has flown away', was an old Arabic way of saying that something is gone for good, or never existed.",
+		source: "Zakariya al-Qazwini, 'Aja'ib al-Makhluqat (The Wonders of Creation, 13th century); Edward Lane, 'Arabic-English Lexicon' (1863), under 'anqa'.",
+	},
+	// MIRAGE: no card yet (Hamza hasn't chosen its ability). The story waits here for it.
+	mirage: {
+		who: "Al-Sarab (\"The Mirage\"): the treacherous optical illusion of the deep desert, long regarded in Arabian lore as a phantom shimmer that mocks thirsty travelers and leads armies astray.",
+		from: "Folklore and nature · Arabian Desert, timeless oral tradition",
+		story: "Al-Sarab rises at midday when the sun beats down without mercy and heat turns the flat horizon into a trembling sheet of silver water. To parched caravans and lost riders, it looks unmistakably real—palms swaying above cool pools, rippling waves, or the distant walls of a welcoming oasis. Yet with every step forward, the shoreline retreats across the burning gravel, dissolving into empty dust while draining the last strength from those who chase it. Poets and desert guides spoke of Al-Sarab as more than a trick of light; in their verses, it became the desert's quiet weapon, turning hope itself into an ambush. Even seasoned raiders learned to distrust the clearest horizon at noon, knowing that what shines brightest in the wastes is often nothing at all.",
+	},
+	ibn_battuta: {
+		who: "Ibn Battuta (1304–1369): a famed Moroccan scholar and world traveler whose nearly thirty-year journey across Africa, the Middle East, India, and China produced one of history's greatest travel chronicles.",
+		from: "History and travel · Morocco and the Islamic World, 14th century",
+		story: "Ibn Battuta set out from Tangier at the age of twenty-one intending only to complete the pilgrimage to Mecca, yet his road stretched across nearly three decades and more than seventy thousand miles. Crossing deserts, mountain passes, and monsoon seas, he moved from royal courts and bustling ports to remote frontier towns, serving along the way as a judge, envoy, and keen observer of every realm he entered. Wherever he arrived, he recorded local customs, laws, rulers, and hidden tensions with the sharp eye of an outsider who knew how to blend into any court. Shipwrecks, bandits, and sudden shifts in royal favor repeatedly threatened his life, yet each survival carried him deeper into uncharted lands. When he finally dictated his Rihla (\"The Journey\"), Ibn Battuta left behind a living map of the medieval world—proving that the sharpest intelligence belongs to the traveler who sees every border from within.",
+	},
 	zarqa_al_yamama: {
-		who: "Zarqa al-Yamama, 'the blue-eyed woman of al-Yamama', a legendary seer of old Arabia.",
+		who:"Zarqa al-Yamama, 'the blue-eyed woman of al-Yamama', a legendary seer of old Arabia.",
 		from: "Arabian legend · al-Yamama, central Arabia",
 		story: "Zarqa lived with the tribe of Jadis and had eyes so sharp she could see a rider three days away. When an enemy army marched against her people, the soldiers cut branches from the trees and held them up as they walked, so they would not be seen. Zarqa climbed up to look and warned her tribe that the trees were walking towards them. Nobody believed her, and the army took them by surprise.",
 		fact: "Arabic still has a saying, 'sharper-sighted than Zarqa al-Yamama', for someone who notices everything. Her story of the moving trees is very like the walking forest in Shakespeare's 'Macbeth'.",

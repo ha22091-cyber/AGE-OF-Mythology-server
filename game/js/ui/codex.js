@@ -15,6 +15,7 @@ import { LEADER_PERKS } from "../core/perks.js";
 import { createCardElement, pickCardForm, abilityIcon } from "./card-factory.js";
 import { showScreen } from "./screens.js";
 import { playMusic, stopMusic, playSound, setupHoverSound } from "./audio.js";
+import { isPhone } from "./touch.js";
 
 // The codex's music (the "codex" list in audio.js) starts a little after the codex opens (the user's wish,
 // 2026-11-26), so it's quiet for a moment first. TO CHANGE THE WAIT: the number is in milliseconds (1000 = 1 second).
@@ -245,6 +246,7 @@ function gridCard(card) {
 		playSound("explaining");
 		show.card = card.id;
 		draw();
+		openSheet(); // phones: the card's panel slides up from the bottom
 	});
 	return el;
 }
@@ -457,10 +459,10 @@ function aboutCard(card, front) {
 			make("p", "codex-label", "The story"),
 			// A long story can have paragraphs: write \n\n in lore.js between them (2026-11-29, Ninkasi's Beer).
 			...lore.story.split("\n\n").map((text) => make("p", "codex-story-text", text)),
-			fact,
-			make("p", "codex-label", "Read more"),
-			make("p", "codex-source", lore.source),
 		);
+		// Fact and source are left out when a story has none (2026-12-05: Hamza's "arab short" cards).
+		if (lore.fact) parts.push(fact);
+		if (lore.source) parts.push(make("p", "codex-label", "Read more"), make("p", "codex-source", lore.source));
 	} else {
 		parts.push(
 			make("p", "codex-label", "The story"),
@@ -525,6 +527,7 @@ function step(direction) {
 }
 
 function changeFaction(id) {
+	closeSheet();
 	if (id !== show.faction) playSound("redraw"); // the menu's current faction: nothing changes, no sound
 	show.faction = id;
 	show.filter = "all";
@@ -537,7 +540,25 @@ function changeFaction(id) {
 // ---------- Opening and leaving ----------
 
 // main.js calls this once. back: what "‹ Back to the menu" does (main.js passes the menu's showMenu).
+// PHONES (Hamza 2026-12-04): the codex is one column, the card grid. Tapping a card slides its panel (#codex-detail) up
+// from the bottom like a sheet; the ✕, a tap outside it, a new faction or leaving the codex slides it down again.
+// On a PC the panel is the right column, as always: these do nothing there (css/mobile.css only matches phones).
+function openSheet() {
+	if (isPhone()) document.getElementById("codex-detail").classList.add("sheet-open");
+}
+
+function closeSheet() {
+	document.getElementById("codex-detail").classList.remove("sheet-open");
+}
+
 export function setupCodex(back) {
+	document.getElementById("codex-sheet-close").addEventListener("click", closeSheet);
+	document.addEventListener("click", (event) => {
+		const sheet = document.getElementById("codex-detail");
+		if (!sheet.classList.contains("sheet-open")) return;
+		if (event.target.closest("#codex-detail, #codex-grid .card")) return;
+		closeSheet();
+	});
 	// The faction menu: built once, a button for each faction.
 	for (const id of IDS) {
 		const item = make("button", "codex-menu-item");
@@ -548,6 +569,7 @@ export function setupCodex(back) {
 	}
 
 	document.getElementById("codex-back").addEventListener("click", () => {
+		closeSheet();
 		clearTimeout(musicTimer); // the codex's music doesn't start on the menu
 		menu.hidden = true;
 		back(); // the menu shows again, and its music comes back

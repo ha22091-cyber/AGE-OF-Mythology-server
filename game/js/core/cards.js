@@ -25,7 +25,7 @@
 //
 // CLEANED UP ON 2026-11-20: most cards without a picture are gone (Falconer, Informant, the buff units, the
 // Ghouls, Shield Brother, Hakim, Qareen, Desert Rider, Anqa's Egg and the Anqa, Blood Moon, Scorch, War Horn,
-// Sunstroke). Every ABILITY is still in abilities.js: give one to a new card and it works again.
+// Sunstroke: back since 2026-12-04 with a picture). Every ABILITY is still in abilities.js: give one to a new card and it works again.
 // The few PLACEHOLDERS left (no picture: Archer x3, the leader Shahryar; Camel Rider, Roc, Catapult, Ifrit, Desert
 // Stranger and Ghoul Unveiled were deleted 2026-12-02 (Hamza)) are there so every faction still has the 22 units a deck needs. Replace them with
 // your own cards as you make them. Since 2026-12-01 (Hamza) the unit placeholders are only for Arabs and Kurds
@@ -381,7 +381,8 @@ export const CARDS = {
 		quote: "So that the strong may not oppress the weak.",
 		legendary: true,
 	},
-	// DAYYĀLU SCOUTS (2026-12-02, Hamza's pick): the second new spy. No picture yet (image: "").
+	// DAYYĀLU SCOUTS (2026-12-02, Hamza's pick): the second new spy. Picture (2026-12-04, Hamza's): a hooded Assyrian
+	// scout on a cliff watching an enemy city, a lamassu relief behind him (already 7:10, scaled to 420 x 600).
 	dayyalu: {
 		name: "Dayyālu Scouts",
 		faction: "mesopotamia",
@@ -390,7 +391,7 @@ export const CARDS = {
 		power: 2,
 		ability: "spy",
 		group: "",
-		image: "",
+		image: "dayyalu.jpg",
 		count: 1,
 		quote: "The king's eyes walk in the enemy's camp tonight.",
 	},
@@ -441,18 +442,37 @@ export const CARDS = {
 	// THE SIEGE ENGINE OF ASHURNASIRPAL (2026-12-03, Hamza: "the weird siege machine", a legendary siege unit): the
 	// Assyrian six-wheeled battering ram with an archers' turret. No ability: raw power. Picture: the wall relief from
 	// Nimrud (British Museum), a public-domain photo, toned warm and cropped to 7:10.
+	// 2026-12-04 (Hamza): NOT legendary anymore, a normal card with 3 copies, and his new picture: a painting of an
+	// Assyrian siege tower at a city wall (the siege tower cropped to 7:10; the old relief is still in assets/sm/).
+	// Same day: power 10 → 8 (Hamza: with 3 copies, 10 was too strong). Later the same day, Hamza's new picture: a
+	// painting of a domed Assyrian siege tower at a city wall (cropped to 7:10, assyrian_siege_engine_tower.jpg).
 	assyrian_siege_engine: {
 		name: "Siege Engine of Ashurnasirpal",
 		faction: "mesopotamia",
 		type: "unit",
 		row: "siege",
-		power: 10,
+		power: 8,
 		ability: "",
 		group: "",
-		image: "assyrian_siege_engine.jpg",
-		count: 1,
+		image: "assyrian_siege_engine_tower.jpg",
+		count: 3,
 		quote: "No wall has answered me twice.",
-		legendary: true,
+	},
+	// TOWER ARCHERS (Hamza 2026-12-04): the archers who shoot from behind the siege tower, to cover the men pushing it.
+	// BUFF on the siege row: every other unit there counts +1, even in bad weather, so they make the Siege Engines
+	// stronger. Picture: cut from Hamza's painting of the Assyrian siege (only the archers under the tower).
+	// Power 3 and 2 copies: Claude's pick, change freely.
+	assyrian_tower_archers: {
+		name: "Tower Archers",
+		faction: "mesopotamia",
+		type: "unit",
+		row: "siege",
+		power: 3,
+		ability: "buff",
+		group: "",
+		image: "assyrian_tower_archers.jpg",
+		count: 2,
+		quote: "Push the tower. We'll keep their heads down.",
 	},
 	// THE ASSYRIAN SIEGE TOWER (2026-12-03, Hamza: a normal siege unit, picture from the reference files).
 	// PLACEHOLDER PICTURE: Witcher art (realms_reinforced_tower), replace before publishing.
@@ -682,6 +702,74 @@ export const CARDS = {
 		image: "jafar_vizier.jpg",
 		count: 1,
 		quote: "Three days, my caliph, and the thief will be found. Or my head is yours.",
+	},
+	// THE FIVE FROM HAMZA'S "arab short" FILE (2026-12-05). Pictures: the ones in his file, cut to 420x600.
+	// AL-ZIR SALIM: Vow of Vengeance, the ability from the file (abilities.js, vow). Not legendary (Hamza agreed).
+	al_zir_salim: {
+		name: "Al-Zir Salim",
+		faction: "arabs",
+		type: "unit",
+		row: "close",
+		power: 7,
+		ability: "vow",
+		group: "",
+		image: "al_zir_salim.jpg",
+		count: 1,
+		quote: "A brother's blood does not dry in the sand until the oath is paid.",
+	},
+	// ABU FANUS: Hamza dropped the file's ability ("Deceptive Lantern") and asked for one we already have that fits:
+	// Paralyse, like Al-Jathoom. The traveller who follows his light is lost: one enemy unit counts 0.
+	abu_fanus: {
+		name: "Abu Fanus",
+		faction: "arabs",
+		type: "unit",
+		row: "ranged",
+		power: 4,
+		ability: "paralyze",
+		group: "",
+		image: "abu_fanus.jpg",
+		count: 1,
+		quote: "Follow the light in the dunes, and you will never find the road again.",
+	},
+	// THE PHOENIX (2026-12-05, Hamza: a legendary Arabs creature with the revive ability, the heart icon). The Arab
+	// 'Anqa. Row and power are Claude's suggestion (ranged 8), to confirm with Hamza. Picture: Hamza's, 420x600.
+	phoenix: {
+		name: "The Phoenix",
+		faction: "arabs",
+		type: "unit",
+		row: "ranged",
+		power: 8,
+		ability: "resurrection",
+		group: "",
+		image: "phoenix.jpg",
+		count: 1,
+		quote: "From my own ashes I rise, and I do not rise alone.",
+		legendary: true,
+	},
+	// BAHLOL and IBN BATTUTA: plain spies (Hamza: "just a normal spy"). Ibn Battuta's power is 4 (Hamza), not the file's 2.
+	bahlol: {
+		name: "Bahlol",
+		faction: "arabs",
+		type: "unit",
+		row: "close",
+		power: 2,
+		ability: "spy",
+		group: "",
+		image: "bahlol.jpg",
+		count: 1,
+		quote: "Even the sharpest ear misses the truth spoken in jest.",
+	},
+	ibn_battuta: {
+		name: "Ibn Battuta",
+		faction: "arabs",
+		type: "unit",
+		row: "close",
+		power: 4,
+		ability: "spy",
+		group: "",
+		image: "ibn_battuta.jpg",
+		count: 1,
+		quote: "Traveling leaves you speechless, then turns you into a storyteller.",
 	},
 	// HOUSE OF WISDOM (2026-12-02, Hamza's own drawing): a special card. Library of the World: draw 2, throw 1 away.
 	house_of_wisdom: {
@@ -1408,6 +1496,20 @@ export const CARDS = {
 		count: 3,
 		quote: "When the sun drowns in sand, even kings remember the gods.",
 	},
+	// SUNSTROKE (back on 2026-12-04, Hamza's picture: desert dunes under a blazing sun, cropped to 7:10): the close-row
+	// weather. Its ability, icon, Blender animation and sound were already in the game; only the card was missing.
+	sunstroke: {
+		name: "Sunstroke",
+		faction: "neutral",
+		type: "special",
+		row: "",
+		power: "",
+		ability: "sunstroke",
+		group: "",
+		image: "sunstroke.jpg",
+		count: 3,
+		quote: "At noon even the bravest sword grows too heavy to lift.",
+	},
 	rain: {
 		name: "Rain",
 		faction: "neutral",
@@ -1532,7 +1634,7 @@ export const CARDS = {
 		type: "unit",
 		row: "close",
 		power: 9,
-		ability: "buff",
+		ability: "rally", // Rally (Hamza 2026-12-04): every other unit in his row +2 (was Buff, +1)
 		group: "",
 		image: "kawa.jpg",
 		count: 1,

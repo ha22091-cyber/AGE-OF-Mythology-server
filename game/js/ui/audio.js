@@ -47,6 +47,11 @@ const MUSIC = {
 	// Monsters (2026-12-03): the Frostpunk 2 main theme (copyrighted: a TRY-OUT for the class demo, swap it before the
 	// game is published). The whole track, 3 min, made as loud as the other music. "Pusher" still plays 1 time in 10.
 	monsters: ["monsters-frostpunk-2.mp3"],
+	// Monsters, THE DECIDING ROUND (2026-12-04, Hamza): "The Great Old Enemy" (copyrighted: a TRY-OUT for the class
+	// demo, swap it before the game is published). Plays instead of the list above when both players are down to their
+	// last life (1-1). Made as loud as the Frostpunk theme, the silence at its end cut so the loop has no hole.
+	// See DECIDER_MUSIC and playFactionMusic below.
+	monsters_decider: ["monsters-decider-great-old-enemy.mp3"],
 	// Kurds (2026-12-03): "Her tom dewê to", Hesen Zîrek's song played by Reşo û Dilovan, instrumental (copyrighted: a
 	// TRY-OUT for the class demo, swap it before the game is published). 1 min 36 s, made quieter to match the others.
 	kurds: ["kurds-hesen-zirek.mp3"],
@@ -88,6 +93,16 @@ const SOUND_FILES = [
 	"round_win", // a player at this screen wins a round
 	"round_lose", // the other side wins a round: your life gem breaks (2026-11-29, copied from the reference's sfx/)
 	"turn_me", "turn_op", // your turn, the opponent's turn
+	// A HERO (a legendary unit, the gold cards) is played, by either side (2026-12-04, Hamza): war horns from Frostpunk
+	// (copyrighted: TRY-OUTS for the class demo, swap them before the game is published). hero_horn for Old
+	// Mesopotamia, Arabs and Kurds; monsters_hero_horn for the Monsters. The silence at their start and end was cut,
+	// they swell in (0.35 s) and die away (1 to 1.5 s) in the file. playHeroHorn below.
+	"hero_horn",
+	"monsters_hero_horn",
+	// GESHTINANNA'S FROST (the freeze ability, 2026-12-04, Hamza): another Frostpunk horn (copyrighted: a TRY-OUT, swap
+	// it before publishing). 10 dB louder (the file was very quiet), the silence at its end cut, a soft start and end.
+	// Played the same gentle way as the hero horn (playHeroHorn below).
+	"frost_horn",
 	"menu_buy", // deck builder: a card goes from the collection into your deck
 	"discard", // deck builder: a card goes from your deck back to the collection
 	// The codex (js/ui/codex.js). TRY-OUTS (2026-11-26), copied from the reference's sfx/: the user decides if they stay.
@@ -200,6 +215,64 @@ export function playSound(name) {
 	return copy.play().then(() => true, () => false);
 }
 
+// ---------- The horns (2026-12-04, Hamza) ----------
+// A hero is played (either side), or a card with an ability in ABILITY_HORNS: its horn plays on the SOUND EFFECTS
+// channel (the speaker button and settings.soundVolume, like every other sound), on top of the music. It must be heard
+// clearly without drowning the song, so two things happen together:
+//   1. The horn is LOUD (the files were made louder, 2026-12-04) and swells in over HORN_RISE seconds.
+//   2. The music DIPS a little (to MUSIC_DIP of its volume) while the horn sounds, and rises back as the horn dies
+//      away. Film and game mixers call this "ducking": the music makes room, it never stops.
+// Another faction's horn: add a sound file and a line in HERO_HORNS.
+const HERO_HORNS = {
+	monsters: "monsters_hero_horn",
+	mesopotamia: "hero_horn",
+	arabs: "hero_horn",
+	kurds: "hero_horn",
+};
+const ABILITY_HORNS = { freeze: "frost_horn" }; // Geshtinanna's frost (2026-12-04, Hamza)
+// How loud each horn is next to the other sounds (1 = as loud). The Monsters' is the loudest (Hamza: "especially
+// for the monsters"). The browser can't go above full volume, so a level above 1 is capped there.
+const HORN_LEVELS = { monsters_hero_horn: 1.25, hero_horn: 1.0, frost_horn: 1.0 };
+const HORN_RISE = 0.25; // seconds to swell in
+const MUSIC_DIP = 0.6; // the music goes down to this much of its volume under a horn (1 = no dip)
+const DIP_DOWN = 0.4; // seconds for the music to make room
+const DIP_UP = 1.5; // seconds for the music to come back as the horn fades
+
+export function playHeroHorn(faction) {
+	playHorn(HERO_HORNS[faction]);
+}
+
+export function playAbilityHorn(ability) {
+	playHorn(ABILITY_HORNS[ability]);
+}
+
+let dipTimer = null;
+function playHorn(name) {
+	const sound = sounds[name];
+	if (!sound || !settings.sounds || !document.hasFocus()) return; // the same rules as playSound
+	const copy = sound.cloneNode();
+	copy.volume = 0;
+	const level = Math.min(1, settings.soundVolume * (HORN_LEVELS[name] || 1));
+	copy.play().then(() => {
+		fade(copy, level, HORN_RISE);
+		dipMusic(copy.duration);
+	}, () => {});
+}
+
+// The music makes room for `seconds` (a horn's length), then comes back. A second horn while the first still sounds
+// keeps it down longer. If the track changes in the meantime, the new one is left alone.
+function dipMusic(seconds) {
+	const player = music;
+	if (!settings.music || player.paused || fading.has(player) || startTimer) return;
+	if (!dipTimer) fade(player, settings.musicVolume * MUSIC_DIP, DIP_DOWN);
+	clearTimeout(dipTimer);
+	const hold = Math.max(0.5, (Number.isFinite(seconds) ? seconds : 4) - DIP_UP);
+	dipTimer = setTimeout(() => {
+		dipTimer = null;
+		if (player === music && !player.paused && settings.music) fade(player, settings.musicVolume, DIP_UP);
+	}, hold * 1000);
+}
+
 // ---------- Weather sounds ----------
 
 let weatherSound = null; // the weather clip playing now (a copy of the sound), or null
@@ -302,30 +375,47 @@ export function playScreenMusic(screenId) {
 	if (SCREEN_MUSIC[screenId]) playMusic(SCREEN_MUSIC[screenId]);
 }
 
-// match-flow.js calls this when a match starts, with your faction's id ("mesopotamia").
-export function playFactionMusic(faction) {
+// THE DECIDING ROUND (2026-12-04, Hamza): a faction with a list here gets it when both players are down to their last
+// life. Only the Monsters for now. To give another faction one: add a MUSIC list, then a line here.
+const DECIDER_MUSIC = { monsters: "monsters_decider" };
+// Its transition is slower and darker than the usual one: the old theme sinks away over 4 s, and "The Great Old
+// Enemy" comes in under it 1 s later. Its own first seconds are quiet (it builds up by itself), so it only needs 1.5 s
+// to rise: the drop into the new track lands while the round's result is still on the screen.
+const DECIDER_FADES = { out: 4.0, overlap: 1.0, in: 1.5 };
+
+// match-flow.js calls this when a match starts, with your faction's id ("mesopotamia"), and again with decider = true
+// when a round ends 1-1 in lives (and when an online match is reloaded in the deciding round).
+// THE EASTER EGG STAYS (Hamza 2026-12-05): when the match started with the faction's Easter egg track (RARE_MUSIC,
+// 1 in 10), it stays on for the whole match (it loops, see startTrack): the last-life music never replaces it.
+export function playFactionMusic(faction, decider = false) {
+	if (decider && DECIDER_MUSIC[faction]) {
+		const rare = RARE_MUSIC[faction];
+		if (list === faction && rare && music.src.endsWith(rare.file)) return;
+		return playMusic(DECIDER_MUSIC[faction], DECIDER_FADES);
+	}
 	playMusic(MUSIC[faction] ? faction : "match");
 }
 
 // Plays a list of MUSIC by its name, with the transition above. Nothing happens if that list is already playing
-// (Play again keeps the music). playMusic(null) = silence (stopMusic).
-export function playMusic(name) {
+// (Play again keeps the music). playMusic(null) = silence (stopMusic). fades: other seconds for this one change
+// ({ out, overlap, in }, like FADES), or left out for the usual ones.
+export function playMusic(name, fades = FADES) {
 	if (name === list) return;
 	list = name;
 	clearTimeout(startTimer);
 	startTimer = null;
 	const wasPlaying = !music.paused && music.volume > 0.01;
-	fadeOut(music, name ? FADES.out : FADES.stop);
+	fadeOut(music, name ? fades.out : FADES.stop);
 	music = newPlayer();
 	if (!name) return;
 	// Something was still audible: the new track comes in under its quiet end. Silence before: it starts at once.
 	if (wasPlaying) {
 		startTimer = setTimeout(() => {
 			startTimer = null;
-			startTrack(false, FADES.in);
-		}, FADES.overlap * 1000);
+			startTrack(false, fades.in);
+		}, fades.overlap * 1000);
 	}
-	else startTrack(false, FADES.in);
+	else startTrack(false, fades.in);
 }
 
 // Silence: the music playing now fades out, and nothing comes after it (the codex's quiet moment before its own
@@ -384,7 +474,8 @@ function startTrack(withIntro = false, rise = FADES.nextTrack) {
 	}
 	// A list of one: the same track again, with no gap. Not with an Easter egg: each new start rolls the dice again.
 	// Not with a build-up either: the next time round starts after it (the "ended" above starts it again).
-	music.loop = files.length === 1 && !rare && !MUSIC_INTRO[file];
+	// The Easter egg itself loops (2026-12-05): once it's picked, it stays for the whole match.
+	music.loop = (files.length === 1 && !rare && !MUSIC_INTRO[file]) || Boolean(rare && file === rare.file);
 	music.volume = 0;
 	const player = music;
 	player.play().then(() => fade(player, settings.musicVolume, rise)).catch(() => {}); // blocked before the first click: see below

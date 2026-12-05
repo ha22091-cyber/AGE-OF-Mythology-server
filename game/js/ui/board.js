@@ -6,7 +6,7 @@
 import { createCardElement, createCardBack } from "./card-factory.js";
 import { markCard } from "./ability-effects.js";
 import { ROWS } from "../core/cards.js";
-import { powerOf, weatherOn, curseOn } from "../core/abilities.js";
+import { powerOf, weatherOn, curseOn, isShielded } from "../core/abilities.js";
 import { isAllowed, rowScore, totalScore } from "../core/game.js";
 import { keptUnit } from "../core/perks.js";
 
@@ -169,7 +169,7 @@ function showRow(match, seat, zoneId, row) {
 		// al-Jathoom's paralysis, Geshtinanna's frost and the Seven-Eyed Bead's ward (2026-12-03): css/board.css.
 		el.classList.toggle("paralyzed", Boolean(card.paralyzed));
 		el.classList.toggle("frozen", Boolean(card.frozen));
-		el.classList.toggle("warded", Boolean(card.warded));
+		el.classList.toggle("warded", isShielded(match, card)); // on a row the Bead protects (2026-12-04: the whole row)
 		// The Three Apples (2026-12-03): a doomed unit shows its countdown (css/board.css).
 		el.classList.toggle("apple-doomed", Boolean(card.doomWait));
 		if (card.doomWait) el.dataset.doom = card.doomWait;

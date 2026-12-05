@@ -25,11 +25,11 @@ import { banner, wait } from "./banner.js";
 import { wishGranted } from "./genie-magic.js";
 import { castAway, burnInPlace } from "./burn.js";
 import { takeFireLook, crimsonFlame, playEmberBurns } from "./crimson-flame.js";
-import { askCoinCall, showCoinResult, showCoinWait, hideCoin } from "./coin-toss.js";
+import { askCoinCall, showCoinResult, showCoinWait, hideCoin, askFirstChoice, showFirstWait, showFirstResult } from "./coin-toss.js";
 import { setupRedraw, showRedraw, hideRedraw } from "./redraw.js";
 import { setupEndScreen, showEndScreen, hideEndScreen } from "./end-screen.js";
 import { openCardView, showWholePile, chooseCard } from "./card-view.js";
-import { playSound, playRowSound, playFactionMusic, playWeatherSound, stopWeatherSound } from "./audio.js";
+import { playSound, playRowSound, playFactionMusic, playWeatherSound, stopWeatherSound, playHeroHorn, playAbilityHorn } from "./audio.js";
 import { showWarning } from "./warning.js";
 import { closePicker } from "./picker.js";
 import { cancelWish } from "./wish.js";
@@ -189,6 +189,8 @@ export function startOnlineMatch(setup, past = []) {
 	clock = setInterval(tick, 1000);
 	// Banners already behind us aren't shown again.
 	shown = { round: past.length > 0 ? match.round : 0, turn: match.turn, results: match.rounds.length };
+	// Reloaded in the deciding round: its music at once (the Monsters' "Great Old Enemy", ui/audio.js).
+	if (isDecider(match)) playFactionMusic(match[setup.seat].faction, true);
 	renderBoard(match, game.view);
 	if (match.phase === "coin") return nextCoin();
 	whatNext();
@@ -352,6 +354,31 @@ function nextCoin() {
 	} else showCoinWait(`${match.p1.name} is calling heads or tails...`);
 }
 
+// WHO GOES FIRST (Hamza, 2026-12-04): the toss's winner chooses. The AI chooses by itself (core/ai.js: it lets you
+// go first); online, the other player chooses on their screen and yours waits; a person here gets two buttons.
+async function nextFirst() {
+	const match = game.match;
+	const winner = match.coinWinner;
+	const loser = other(winner);
+	if (isAI(winner)) {
+		showFirstWait("Your opponent is choosing who goes first...");
+		await wait(AI_THINK_MS);
+		return goOn(chooseMove(match, winner, aiLevel));
+	}
+	if (game.online && winner !== game.view.me) {
+		showFirstWait(`${match[winner].name} is choosing who goes first...`);
+		return ready();
+	}
+	if (ready()) return; // a Give up was waiting
+	const question = hotseat ? `${match[winner].name} won the toss: who goes first?` : "You won the toss! Who goes first?";
+	const mine = hotseat ? `${match[winner].name} goes first` : "I go first";
+	const theirs = hotseat || game.online ? `${match[loser].name} goes first` : "Opponent goes first";
+	askFirstChoice(question, mine, theirs).then((pick) => {
+		// If the choice can't go out (online), the buttons come back: otherwise both players would wait forever.
+		if (!doMove({ type: "first", seat: winner, starts: pick === "me" ? winner : loser })) askAgain();
+	});
+}
+
 // The opponent's deck: the starter deck of a faction other than yours, picked at random each match. So you face
 // another faction's cards, colors, pennant and card backs every time (css/factions.css).
 // Math.random is fine here, it isn't part of the match itself: online, the other player brings their own deck.
@@ -452,6 +479,7 @@ async function next(action, played, before) {
 async function showMove(action, played, before) {
 	const match = game.match;
 	if (action.type === "coin") await showCoinResult(match.coin, coinText(match));
+	if (action.type === "first") await showFirstResult(`${goesFirst(match.firstPlayer)}.`);
 	if (action.type === "leader") {
 		const leader = match[action.seat].leader;
 		const ability = ABILITIES[leader.ability];
@@ -466,6 +494,10 @@ async function showMove(action, played, before) {
 	// A unit's sound starts as the card takes off: the row sounds get loud about 0.5 to 0.9 seconds in, so the hit
 	// comes around the landing. (A horn has no row, so no sound yet.)
 	if (played && played.type === "unit") playRowSound(played.row);
+	// A Monsters hero (legendary unit) of either side: a war horn too, under the music (2026-12-04, Hamza; ui/audio.js).
+	if (played && played.type === "unit" && played.legendary) playHeroHorn(played.faction);
+	// Geshtinanna's frost (freeze): its own horn, the same gentle way (2026-12-04, Hamza).
+	if (played && played.ability) playAbilityHorn(played.ability);
 	// A weather card: its sound (Sandstorm, Rain, Sunstroke); Clear Weather fades it out (ui/audio.js).
 	if (played && played.type === "special") playWeatherSound(played.ability);
 	// The Genie: the wish is granted on BOTH screens (ui/genie-magic.js). A purple pulse bursts out of the middle of
@@ -528,6 +560,10 @@ async function showMove(action, played, before) {
 		else if (winner) playSound("round_lose");
 		if (game.online && game.online.onRound) game.online.onRound(match); // the lobby's live games show the scores
 		const [title, text] = roundResult(match);
+		// YOUR LAST LIFE (2026-12-04, changed 2026-12-05, Hamza): you are down to one life (the opponent's lives don't
+		// matter). A Monsters player's music sinks away and "The Great Old Enemy" rises while this result is on the
+		// screen, and loops until the match ends (ui/audio.js, DECIDER_MUSIC). The Easter egg track is never cut.
+		if (isDecider(match)) playFactionMusic(match[game.view.me].faction, true);
 		breakGems(); // the loser's life gem breaks as the result shows (drawMove got it ready)
 		await banner(title, text, undefined, winner ? bannerOf(winner) : null); // undefined: the usual time
 	}
@@ -568,6 +604,7 @@ function nextStep() {
 	if (match.phase === "matchEnd") return endScreen();
 	if (match.choice) return nextChoice();
 	if (match.phase === "coin" && game.online) return nextCoin();
+	if (match.phase === "first") return nextFirst();
 	if (match.phase === "redraw") return nextRedraw();
 	if (match.phase === "play") return nextTurn();
 	if (match.phase === "roundEnd") return goOn({ type: "nextRound" });
@@ -775,6 +812,11 @@ function isAI(seat) {
 }
 
 // Is this seat played by a person at THIS screen? (Hot-seat: both are. Otherwise: the bottom seat.)
+// Your last life: the match goes on, and YOU (the bottom seat) have one life left. (Until 2026-12-05: both players.)
+function isDecider(match) {
+	return match.phase !== "matchEnd" && match[game.view.me].lives === 1;
+}
+
 function isMine(seat) {
 	return hotseat || seat === game.view.me;
 }
@@ -799,7 +841,10 @@ function goesFirst(seat) {
 
 function coinText(match) {
 	const side = match.coin === "heads" ? "Heads" : "Tails";
-	return `${side}! ${goesFirst(match.firstPlayer)}.`;
+	const winner = match.coinWinner;
+	if (hotseat) return `${side}! ${game.match[winner].name} won the toss.`;
+	if (winner === game.view.me) return `${side}! You won the toss.`;
+	return `${side}! ${game.online ? game.match[winner].name : "Your opponent"} won the toss.`;
 }
 
 function redrawTitle(seat) {

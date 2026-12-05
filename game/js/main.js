@@ -5,6 +5,7 @@
 // The match itself runs in ui/match-flow.js (the screen) and core/game.js (the rules).
 import { setupCardView } from "./ui/card-view.js";
 import { setupLongPress } from "./ui/touch.js";
+import { setupCardInfo } from "./ui/card-info.js";
 import { setupPlayCard } from "./ui/play-card.js";
 import { holdToConfirm } from "./ui/board.js";
 import { game, setupMatchFlow, startMatch, doMove } from "./ui/match-flow.js";
@@ -30,6 +31,8 @@ document.addEventListener("contextmenu", (event) => event.preventDefault());
 setupCardView();
 // Phones and tablets: a long press is a right-click (ui/touch.js). Only fingers: a mouse changes nothing.
 setupLongPress();
+// Phones: a tap on a card shows what it does on the right, between the two decks (ui/card-info.js).
+setupCardInfo();
 
 // Open index.html?zones to see a dashed box around every board zone (handy when you change the board picture).
 if (location.search.includes("zones")) {

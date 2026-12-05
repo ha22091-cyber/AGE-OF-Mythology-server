@@ -58,6 +58,7 @@ for (const [id, card] of Object.entries(CARDS)) {
 		problem('Pack goes on unit cards with a group, like group: "ghouls".');
 	}
 	if (card.ability === "buff" && card.type !== "unit") problem('a buff goes on unit cards: type: "unit".');
+	if (card.ability === "rally" && card.type !== "unit") problem('Rally goes on unit cards: type: "unit".');
 	if (card.ability === "bond" && !card.group) problem('Bond needs a group, like group: "brothers" (the same on every card of the team).');
 	if (card.ability === "bond" && card.type !== "unit") problem('Bond goes on unit cards: type: "unit".');
 	// Resurrection may also be a leader's ability (Shahmaran, Kurds, 2026-12-03).
@@ -75,7 +76,7 @@ for (const [id, card] of Object.entries(CARDS)) {
 	if (ability && ability.targetsOwnUnit && card.type !== "special") problem('the decoy goes on special cards: type: "special".');
 	// The second batch (2026-11-16).
 	if (card.ability === "possess" && card.faction !== "monsters") problem('Possessed is for Monsters cards only: faction: "monsters".');
-	for (const id of ["possess", "burden", "wailing", "paralyze", "freeze", "agile", "avenger", "mimic", "corpse_eater", "royal_command", "draw", "pantheon"]) {
+	for (const id of ["possess", "burden", "wailing", "paralyze", "freeze", "agile", "avenger", "mimic", "corpse_eater", "royal_command", "draw", "pantheon", "vow"]) {
 		if (card.ability === id && card.type !== "unit") problem(`${ABILITIES[id].name} goes on unit cards: type: "unit".`);
 	}
 	// Old Mesopotamia's three (2026-11-24): unit cards of that faction. The Royal Scribe is open to every faction

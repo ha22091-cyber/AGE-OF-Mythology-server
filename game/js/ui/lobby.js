@@ -610,7 +610,7 @@ async function watchGame(game) {
 			}
 			session.applied = moves.length;
 			if (match.phase === "roundEnd") applyAction(match, { type: "nextRound" });
-			const what = match.phase === "coin" ? "The coin toss is next." : match.phase === "redraw" ? "The players are redrawing." : `Round ${match.round} is being played.`;
+			const what = match.phase === "coin" ? "The coin toss is next." : match.phase === "first" ? "The coin toss's winner is choosing who goes first." : match.phase === "redraw" ? "The players are redrawing." : `Round ${match.round} is being played.`;
 			note(`You're watching. ${what}`);
 			showWatch();
 			if (match.phase === "matchEnd") return matchOver(session);
@@ -719,6 +719,7 @@ function describe(match, move) {
 	if (move.type === "giveUp") return `${name} gave up.`;
 	if (move.type === "timeout") return `${match[move.seat === "p1" ? "p2" : "p1"].name} ran out of time.`;
 	if (move.type === "coin") return `${name} called ${move.call}.`;
+	if (move.type === "first") return `${name} won the toss: ${match[move.starts] ? match[move.starts].name : ""} goes first.`;
 	if (move.type === "redraw") return `${name} swapped a card.`;
 	if (move.type === "keepHand") return `${name} is ready.`;
 	if (move.type === "play") {

@@ -230,6 +230,14 @@ export const ABILITIES = {
 		onPlay() {},
 	},
 
+	// RALLY (Kawa the Blacksmith, Hamza 2026-12-04): a stronger Buff. Every other unit in its row counts +2, in any
+	// weather. Like the Buff, nothing happens at the moment it's played: the +2 is in powerOf.
+	rally: {
+		name: "Rally",
+		description: "Every other unit in this row counts +2, even in bad weather.",
+		onPlay() {},
+	},
+
 	// THE BOND (Gwent's Tight Bond, the handshake): bond cards of the same group (the `group` field in cards.js)
 	// make each other stronger while they share a row. Two of them: each counts double. Three: each counts triple.
 	// So three 4s are worth 4 x 3 + 4 x 3 + 4 x 3 = 36. Nothing happens at the moment one is played: the counting
@@ -256,7 +264,7 @@ export const ABILITIES = {
 	// Enlil and Enki keep their own abilities too. The maths is in powerOf (TRIAD, below), like Pantheon.
 	triad: {
 		name: "Divine Triad",
-		description: "While Anu is on your board, Anu, Enlil and Enki each count times how many of the three you have there: two count double, three count triple.",
+		description: "While Anu is on your board, Anu, Enlil and Enki each count times how many of the three you have there: two count double, three count triple. Anu also gets +1 for each of Enlil, Enki and Shamash on your board.",
 		onPlay() {},
 	},
 
@@ -280,9 +288,35 @@ export const ABILITIES = {
 			const weakest = weakestUnits(match, side);
 			if (weakest.length === 0) return;
 			const victim = weakest[randomInt(match, weakest.length)];
+			if (isShielded(match, victim)) return; // the Seven-Eyed Bead's row: blocked
 			const taken = Math.min(PILFER_AMOUNT, powerOf(match, victim, side)); // can't take more than it has
 			victim.boost = (victim.boost || 0) - taken;
 			card.boost = (card.boost || 0) + taken;
+		},
+	},
+
+	// VOW OF VENGEANCE (Al-Zir Salim, Hamza's "arab short" file, 2026-12-05). Two parts:
+	//   1. When played: if you had fewer units on the board than your opponent (counted before he came), your
+	//      opponent's strongest unit takes 3 damage (legendary units and the Bead's row are safe). At 0 power it is
+	//      destroyed, like the Red King's fire.
+	//   2. While he is on the board, he gains +1 every time another unit on his side is destroyed (Scorch, the
+	//      Three Apples, fire, a wish's sacrifice...). The end of a round is not destroying: see destroy (below).
+	vow: {
+		name: "Vow of Vengeance",
+		description: "When played, if you have fewer units on the board than your opponent, their strongest unit takes 3 damage. Gains +1 power whenever another unit on your side is destroyed.",
+		onPlay(match, card, seat) {
+			const side = other(seat);
+			const mine = unitCount(match, seat) - 1; // he is already on his row: count the board before he came
+			if (mine >= unitCount(match, side)) return;
+			const skip = ROWS.flatMap((r) => match[side].rows[r]).filter((c) => isShielded(match, c)).map((c) => c.uid);
+			const victim = strongestUnit(match, side, ROWS, skip);
+			if (!victim) return;
+			victim.boost = (victim.boost || 0) - VOW_DAMAGE;
+			if (powerOf(match, victim, side) <= 0) {
+				const cards = match[side].rows[victim.row];
+				cards.splice(cards.indexOf(victim), 1);
+				destroy(match, victim, side);
+			}
 		},
 	},
 
@@ -306,22 +340,25 @@ export const ABILITIES = {
 				if (card.curseWait > 0) return;
 			}
 			for (const unit of match[turn].rows[card.curseRow]) {
-				if (isTargetableUnit(unit) && powerOf(match, unit, turn) > 0) unit.boost = (unit.boost || 0) - 1;
+				if (isTargetableUnit(unit) && !isShielded(match, unit) && powerOf(match, unit, turn) > 0) unit.boost = (unit.boost || 0) - 1;
 			}
 		},
 	},
 
 	// THE SEVEN-EYED BEAD (Hamza 2026-12-02): a special card, the Iraqi blue charm against the evil eye. Pick one of
 	// your rows: every curse on it is lifted (Wailing Heads). Then the bead goes to your discard pile.
-	// Since 2026-12-03 it also wakes paralysed units (al-Jathoom) and thaws frozen ones (Geshtinanna) in that row, and
-	// WARDS the units there: al-Jathoom can't paralyse them again (the ward goes when they leave the board).
+	// Since 2026-12-03 it also wakes paralysed units (al-Jathoom) and thaws frozen ones (Geshtinanna) in that row.
+	// THE WARD (Hamza 2026-12-04: "it should protect the whole row from any attack... he can try to attack, but it will
+	// block the attack"): the ROW is warded until the round ends (player.wards), so units played there later are safe
+	// too. The opponent may still aim at them, but every attack on that row does nothing: see isShielded, below.
 	bead: {
 		name: "Seven-Eyed Bead",
-		description: "Pick one of your rows: every curse on it is lifted (Wailing Heads, paralysis, frost), and its units are protected from paralysis.",
+		description: "Pick one of your rows: every curse on it is lifted (Wailing Heads, paralysis, frost, the Three Apples), and until the round ends it is protected: every attack on its units is blocked (weather still counts).",
 		targetsOwnRow: true,
 		onPlay(match, card, seat, row) {
 			liftCurse(match, seat, row);
-			for (const unit of match[seat].rows[row]) if (unit.type === "unit") unit.warded = true;
+			const wards = match[seat].wards || [];
+			if (!wards.includes(row)) match[seat].wards = [...wards, row];
 			match[seat].discard.push(card);
 		},
 	},
@@ -335,12 +372,12 @@ export const ABILITIES = {
 		name: "Paralyse",
 		description: "Pick a unit on your opponent's side: it is paralysed and counts 0 while it stays on the board. The Seven-Eyed Bead wakes it, and protects units from it.",
 		targetsEnemyUnit: true,
-		canTarget: (card, target) => !target.paralyzed && !target.warded,
+		canTarget: (card, target) => !target.paralyzed,
 		onPlay(match, card, seat, row, target) {
 			const side = other(seat);
-			const skip = ROWS.flatMap((r) => match[side].rows[r]).filter((c) => c.paralyzed || c.warded).map((c) => c.uid);
+			const skip = ROWS.flatMap((r) => match[side].rows[r]).filter((c) => c.paralyzed).map((c) => c.uid);
 			const victim = target || strongestUnit(match, side, ROWS, skip);
-			if (victim) victim.paralyzed = true;
+			if (victim && !isShielded(match, victim)) victim.paralyzed = true; // the Bead's row: blocked
 		},
 	},
 
@@ -358,7 +395,7 @@ export const ABILITIES = {
 		needsTarget: true, // a special card: with no unit to pick it can't be played (Throw away is offered)
 		canTarget: (card, target) => !target.doomWait,
 		onPlay(match, card, seat, row, target) {
-			if (target) target.doomWait = DOOM_DELAY;
+			if (target && !isShielded(match, target)) target.doomWait = DOOM_DELAY; // the Bead's row: blocked
 			match[seat].discard.push(card);
 		},
 	},
@@ -373,7 +410,7 @@ export const ABILITIES = {
 		onPlay(match, card) {
 			for (const side of ["p1", "p2"]) {
 				for (const row of FREEZE_ROWS) {
-					for (const unit of match[side].rows[row]) if (unit !== card && isTargetableUnit(unit)) unit.frozen = true;
+					for (const unit of match[side].rows[row]) if (unit !== card && isTargetableUnit(unit) && !isShielded(match, unit)) unit.frozen = true;
 				}
 			}
 		},
@@ -448,7 +485,7 @@ export const ABILITIES = {
 		onPlay(match, card, seat, row, target) {
 			const side = other(seat);
 			const victim = target || strongestUnit(match, side, ROWS);
-			if (!victim) return; // nothing on their side: it's just a unit
+			if (!victim || isShielded(match, victim)) return; // nothing on their side, or the Bead blocks it: just a unit
 			const half = Math.floor(powerOf(match, victim, side) / 2);
 			victim.boost = (victim.boost || 0) - half;
 			card.boost = (card.boost || 0) + half;
@@ -483,7 +520,7 @@ export const ABILITIES = {
 		onTurnStart(match, card, side, turn) {
 			if (turn === side || !card.ridesOn) return; // only at the start of the other player's turns
 			const victim = findUnit(match, turn, card.ridesOn);
-			if (victim && powerOf(match, victim, turn) > 0) {
+			if (victim && !isShielded(match, victim) && powerOf(match, victim, turn) > 0) {
 				victim.boost = (victim.boost || 0) - 1;
 				card.squeezed++;
 			}
@@ -566,7 +603,7 @@ export const ABILITIES = {
 			const side = other(seat);
 			const weakest = weakestUnits(match, side);
 			const victim = target && weakest.includes(target) ? target : weakest[randomInt(match, weakest.length)];
-			if (victim) {
+			if (victim && !isShielded(match, victim)) { // the Bead's row: blocked, the unit stays
 				const from = match[side].rows[victim.row];
 				from.splice(from.indexOf(victim), 1);
 				match[seat].rows[victim.row].push(victim);
@@ -648,7 +685,7 @@ export const ABILITIES = {
 		onPlay(match, card, seat) {
 			const side = other(seat);
 			const victim = strongestUnit(match, side, [card.row]);
-			if (!victim) return; // nothing in that row on their side: it's just a unit
+			if (!victim || isShielded(match, victim)) return; // nothing there, or the Bead blocks it: just a unit
 			const mine = powerOf(match, card, seat);
 			const theirs = powerOf(match, victim, side);
 			if (theirs > mine) victim.boost = (victim.boost || 0) - (theirs - mine);
@@ -801,22 +838,19 @@ export const ABILITIES = {
 		onPlay: weather,
 	},
 
-	// CRIMSON FLAME (The Red King, leader): choose one of two modes on an enemy row:
-	//   spread  deal 6 spread fire damage (1 at a time to random targetable units on that row)
-	//   embers  ignite that enemy row for 3 turns (1 fire damage to each targetable unit at the start of their turns)
-	// Whenever a unit is destroyed by fire (power drops to 0), your strongest unit on the board gains +1 boost.
+	// CRIMSON FLAME (The Red King, leader): ignite an enemy row you choose for 3 turns: at the start of each of their
+	// turns, every targetable unit there takes 1 fire damage (startOfTurn). Whenever a unit is destroyed by fire (power
+	// drops to 0), your strongest unit on the board gains +1 boost (dealFireDamage).
+	// ONE ABILITY ONLY since 2026-12-04 (Hamza): Scorching Embers stays; the other mode, Crimson Barrage (6 spread fire
+	// damage at once), was removed. Its code ("spread" below, its animation) is still there but nothing starts it now.
 	crimson_flame: {
 		name: "Crimson Flame",
-		description: "Choose one: deal 6 spread fire damage across an enemy row, or ignite it with Scorching Embers for 3 turns (1 damage per turn). Your strongest unit gains +1 boost for each unit destroyed by fire.",
+		description: "Set an enemy row on fire for 3 turns: each unit there takes 1 damage at the start of their turns. Your strongest unit gains +1 for each unit the fire destroys.",
 		leaderOnly: true,
 		modes: {
-			spread: {
-				name: "Crimson Barrage",
-				description: "Deal 6 spread fire damage across one enemy row. Your strongest unit gains +1 boost for every unit destroyed.",
-			},
 			embers: {
 				name: "Scorching Embers",
-				description: "Ignite one enemy row for 3 turns: each unit there takes 1 damage at the start of their turn. Your strongest unit gains +1 boost for every unit destroyed.",
+				description: "Ignite one enemy row for 3 turns: each unit there takes 1 damage at the start of their turn. Your strongest unit gains +1 for every unit destroyed.",
 			},
 		},
 		onPlay(match, card, seat, row, target, wish, mode) {
@@ -1007,7 +1041,8 @@ export function scorch(match) {
 	}
 	if (units.length === 0) return [];
 	const highest = Math.max(...units.map((u) => u.power));
-	const burned = units.filter((u) => u.power === highest);
+	// The Seven-Eyed Bead's row: its strongest units are aimed at too, but the fire is blocked (they stay).
+	const burned = units.filter((u) => u.power === highest && !isShielded(match, u.card));
 	// All of them leave first, then each goes to the discard pile: an Avenger's new card must not be burned too.
 	for (const { card, seat } of burned) {
 		const cards = match[seat].rows[card.row];
@@ -1028,6 +1063,14 @@ export function destroy(match, card, side, burned = false) {
 	const ability = ABILITIES[card.ability]; // read first: a Corpse Eater forgets its meal in toDiscard
 	toDiscard(match, card, side, burned);
 	if (ability && ability.onDestroyed) ability.onDestroyed(match, card, side);
+	// Vow of Vengeance: every Al-Zir Salim still on this side gains +1 (the destroyed card is off the board already).
+	if (card.type === "unit") {
+		for (const row of ROWS) {
+			for (const avenger of match[side].rows[row]) {
+				if (avenger.ability === "vow") avenger.boost = (avenger.boost || 0) + VOW_GAIN;
+			}
+		}
+	}
 }
 
 // A CARD LEAVES THE BOARD for the discard pile on `side` (the side it lay on). Every way a unit leaves the board
@@ -1125,6 +1168,17 @@ export function choicePile(match, choice) {
 // A normal unit that abilities, weather, Scorch, Decoy, and sacrifices can affect (not a decoy or a legendary hero).
 export function isTargetableUnit(card) {
 	return Boolean(card) && card.type === "unit" && !card.legendary;
+}
+
+// THE SEVEN-EYED BEAD'S WARD (Hamza 2026-12-04): is this unit on a row its owner protected with the Bead this round?
+// Then every attack on it is blocked: Scorch, paralysis, the Three Apples, Possessed, the Old Man's squeeze, Sleight of
+// Hand, Lured Away, An Eye for an Eye, the Wailing Heads' curse, the Hailstorm and the Red King's fire. Weather is not
+// an attack: it still counts. The wards are a plain list of rows on the player (wards), so both computers agree online.
+export function isShielded(match, card) {
+	for (const seat of ["p1", "p2"]) {
+		for (const row of match[seat].wards || []) if (match[seat].rows[row].includes(card)) return true;
+	}
+	return false;
 }
 
 // A new card for the match, from its id in cards.js, numbered like every other card (match.nextUid).
@@ -1251,7 +1305,7 @@ export function startOfTurn(match, turn) {
 // Fire damage from Crimson Flame: lowers boost by `amount`. If the unit's power drops to 0, it is destroyed and
 // `attackerSeat`'s strongest targetable unit gains +1 boost.
 function dealFireDamage(match, unit, side, amount, attackerSeat) {
-	if (!isTargetableUnit(unit)) return false;
+	if (!isTargetableUnit(unit) || isShielded(match, unit)) return false; // the Bead's row: the fire is blocked
 	unit.boost = (unit.boost || 0) - amount;
 	if (powerOf(match, unit, side) <= 0) {
 		const cards = match[side].rows[unit.row];
@@ -1303,9 +1357,19 @@ export function weatherOn(match, row) {
 // Steps 1 to 4 are Gwent's order. Step 5 comes last so a stolen amount stays the same whatever happens later.
 // The three great gods of the Divine Triad (Anu's ability): their card ids in cards.js.
 const TRIAD = ["anu", "enlil", "enki"];
+// The gods who lift Anu (2026-12-04, Hamza): for each of them on your board (any row), Anu counts +1. Add a card id here
+// to make another god count.
+const ANU_GODS = ["enlil", "enki", "shamash"];
 // The Horsemen of Mariwan (Kurds), for Night Vanguard: every card id that is one of the twelve riders.
 const MARIWAN = ["salim_si_tanga", "jawamer_agha", "zulal_agha", "mahmoud_beg", "dara_agha", "mariwan_rider"];
 const PILFER_AMOUNT = 2; // Sleight of Hand: how much it steals (change freely)
+const VOW_DAMAGE = 3; // Vow of Vengeance (Al-Zir Salim): the damage when he is played behind on the board
+const VOW_GAIN = 1; // Vow of Vengeance: what he gains each time a unit on his side is destroyed
+
+// How many units lie on `seat`'s rows (any unit: a spy the opponent put there counts for this side too).
+function unitCount(match, seat) {
+	return ROWS.reduce((sum, row) => sum + match[seat].rows[row].filter((c) => c.type === "unit").length, 0);
+}
 const FREEZE_ROWS = ["ranged", "siege"]; // Geshtinanna's hailstorm (2026-12-03)
 const DOOM_DELAY = 3; // The Three Apples: the doomed unit is destroyed at the start of its owner's 3rd turn (change freely)
 const CURSE_ROW = "siege"; // Wailing Heads: the opponent's row it curses (the row facing the Waq-Waq Tree)
@@ -1371,6 +1435,11 @@ export function powerOf(match, card, seat) {
 	}
 	for (const c of row) {
 		if (c.ability === "buff" && c !== card) power++;
+		if (c.ability === "rally" && c !== card) power += 2; // Rally (Kawa): +2 instead of +1
+	}
+	// Anu (2026-12-04, Hamza): +1 for each other great god on your board (ANU_GODS), like a buff.
+	if (card.ability === "triad") {
+		power += ROWS.flatMap((r) => match[seat].rows[r]).filter((c) => ANU_GODS.includes(c.id)).length;
 	}
 	// Royal Command (Sargon): +2 for each commander right beside it in the row.
 	const at = row.indexOf(card);

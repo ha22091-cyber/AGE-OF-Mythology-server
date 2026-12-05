@@ -206,28 +206,13 @@
 	pointer-events: none;
 }
 
-/* Wailing Heads (2026-12-02): a cursed row. Violet glow, and a badge: the turns left before it bites, then "-1 each turn". */
+/* Wailing Heads (2026-12-02): a cursed row glows violet. (Its badge, "😱 Curse in 2", was removed on 2026-12-04:
+   Hamza, "delete the icon, only the purple effect can stay". board.js still fills data-curse, unused.) */
 .row-cards.cursed {
 	border-radius: calc(8 * var(--px));
 	box-shadow:
 		inset 0 0 calc(18 * var(--px)) rgba(150, 60, 220, 0.45),
 		0 0 calc(12 * var(--px)) rgba(160, 70, 230, 0.6);
-}
-
-.row-cards.cursed::before {
-	content: "\1F631  Curse " attr(data-curse);
-	position: absolute;
-	left: calc(8 * var(--px));
-	top: calc(6 * var(--px));
-	padding: calc(2 * var(--px)) calc(8 * var(--px));
-	border-radius: calc(10 * var(--px));
-	background: rgba(40, 10, 70, 0.88);
-	border: calc(1 * var(--px)) solid rgba(190, 120, 255, 0.85);
-	color: #e8d4ff;
-	font-size: calc(16 * var(--px));
-	font-weight: bold;
-	pointer-events: none;
-	z-index: 3;
 }
 
 /* Pass and Give up, right of your leader. Give up has a red edge: it ends the match. */

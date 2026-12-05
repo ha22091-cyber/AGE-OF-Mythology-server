@@ -110,3 +110,222 @@
 		100% { transform: rotate(0deg); }
 	}
 }
+
+/* ---------- Text that grows by itself (2026-12-04) ----------
+   Phone browsers "help" by making text bigger when they think it's too small to read (iPhone does it when the phone
+   turns sideways). That broke the fixed frame: some words grew and spilled out. 100% = keep the sizes we wrote.
+   On a PC this changes nothing. (index.html's viewport also has maximum-scale=1: an iPhone no longer zooms in when
+   you tap a text box, like the nickname on the sign-in screen.) */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+@media (hover: none) and (pointer: coarse) {
+	/* "Throw away" (css/board.css) was 16 screen pixels: huge on a phone's small board. Now it scales with the frame. */
+	#throw-away {
+		font-size: calc(26 * var(--px));
+		border-width: calc(3 * var(--px));
+	}
+
+	/* ---------- CARD INFO: tap a card, read it on the right, between the two decks (js/ui/card-info.js) ----------
+	   Hamza 2026-12-04: "in the right middle between the two decks". Taps go through it to the board, so you can
+	   still play the card on any place it covers. Tap anywhere that isn't a card to close it. */
+	#card-info {
+		position: absolute;
+		left: calc(1532 * var(--px)); /* right of the rows, between your deck and your opponent's */
+		top: calc(523 * var(--px)); /* halfway between the two decks (y 216 and y 830) */
+		transform: translateY(-50%); /* its middle sits there, however tall it is */
+		width: calc(380 * var(--px));
+		max-height: calc(600 * var(--px));
+		overflow: hidden;
+		z-index: 50; /* over the cards, under the banners and windows */
+		padding: calc(14 * var(--px));
+		box-sizing: border-box;
+		background: rgba(13, 27, 42, 0.94);
+		border: calc(3 * var(--px)) solid #c9a45c;
+		border-radius: calc(14 * var(--px));
+		box-shadow: 0 calc(6 * var(--px)) calc(20 * var(--px)) rgba(0, 0, 0, 0.7);
+		color: #f3e6c4;
+		font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+		pointer-events: none; /* a tap goes through it to the board under it, so it never gets in the way */
+	}
+
+	#card-info[hidden] {
+		display: none;
+	}
+
+	.card-info-top {
+		display: flex;
+		gap: calc(14 * var(--px));
+		align-items: flex-start;
+	}
+
+	/* The card itself, a bit bigger than on the board (85 x 122). Everything in a card is measured from --card-w. */
+	#card-info .card-info-picture {
+		--card-w: 104;
+		--card-h: 149;
+		flex: none;
+	}
+
+	.card-info-head {
+		min-width: 0;
+	}
+
+	#card-info h3 {
+		margin: 0 0 calc(8 * var(--px));
+		font-size: calc(30 * var(--px));
+		line-height: 1.1;
+		color: var(--color-sand);
+	}
+
+	#card-info .card-info-meta {
+		margin: 0;
+		font-size: calc(22 * var(--px));
+		line-height: 1.25;
+		opacity: 0.85;
+	}
+
+	#card-info h4 {
+		margin: calc(12 * var(--px)) 0 calc(6 * var(--px));
+		font-size: calc(28 * var(--px));
+		color: var(--color-sand);
+	}
+
+	#card-info .card-info-text {
+		margin: 0;
+		font-size: calc(25 * var(--px));
+		line-height: 1.3;
+	}
+}
+
+/* The codex's ✕ for the phone sheet (below): never on a PC. */
+#codex-sheet-close {
+	display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+	/* ---------- BIGGER TAP TARGETS ON THE BOARD (Hamza 2026-12-04) ----------
+	   Pass and Give up: bigger, still right of your leader (on a PC: 124 x 46, css/board.css). */
+	#pass-button     { --x: 300; --y: 830; --w: 176; --h: 64; }
+	#give-up-button  { --x: 300; --y: 904; --w: 176; --h: 64; }
+
+	#pass-button,
+	#give-up-button {
+		font-size: calc(28 * var(--px));
+	}
+
+	#throw-away {
+		padding: 0.8em 1.6em;
+		font-size: calc(32 * var(--px));
+	}
+
+	/* A row you can play on reaches further than the cards' box: left over its horn slot and score, and a little up
+	   and down, so a finger that lands a bit off still plays the card there. (An invisible layer of the row itself:
+	   a tap on it is a tap on the row, js/ui/play-card.js.) */
+	.row-cards.target::after,
+	.row-special.target::after {
+		content: "";
+		position: absolute;
+		top: calc(-5 * var(--px));
+		bottom: calc(-5 * var(--px));
+		left: calc(-5 * var(--px));
+		right: calc(-5 * var(--px));
+	}
+
+	.row-cards.target::after {
+		left: calc(-200 * var(--px));
+	}
+
+	/* ---------- THE CODEX ON PHONES (Hamza 2026-12-04): one column ----------
+	   Only the card grid, with bigger cards (8 a row). Tapping one slides its panel up from the bottom (a "sheet",
+	   js/ui/codex.js openSheet): the card on the left, its story on the right. ✕ or a tap outside closes it.
+	   The faction panel (left) and the keyboard hints (bottom) are left out on phones. */
+	#codex-screen {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	#codex-about,
+	#codex-hint {
+		display: none;
+	}
+
+	#codex-screen[data-tab="abilities"] #codex-main {
+		grid-column: 1 / -1;
+	}
+
+	#codex-grid {
+		grid-template-columns: repeat(8, auto);
+		gap: calc(18 * var(--px));
+	}
+
+	#codex-grid .card {
+		--card-w: 190;
+		--card-h: 273;
+	}
+
+	#codex-detail {
+		position: absolute;
+		left: calc(56 * var(--px));
+		right: calc(56 * var(--px));
+		bottom: 0;
+		height: calc(640 * var(--px));
+		z-index: 30;
+		display: flex;
+		gap: calc(30 * var(--px));
+		align-items: flex-start;
+		padding: calc(28 * var(--px)) calc(34 * var(--px));
+		border-bottom: none;
+		border-radius: calc(18 * var(--px)) calc(18 * var(--px)) 0 0;
+		background: linear-gradient(rgba(16, 12, 8, 0.97), rgba(6, 4, 3, 0.99));
+		box-shadow: 0 calc(-10 * var(--px)) calc(40 * var(--px)) rgba(0, 0, 0, 0.8);
+		transform: translateY(105%); /* waits below the screen */
+		transition: transform 0.35s ease;
+	}
+
+	#codex-detail.sheet-open {
+		transform: translateY(0);
+	}
+
+	#codex-screen[data-tab="abilities"] #codex-detail {
+		display: none;
+	}
+
+	#codex-detail > .card,
+	#codex-detail > .codex-flip {
+		flex: none;
+		margin: 0 0 calc(48 * var(--px));
+	}
+
+	#codex-detail > .card,
+	#codex-detail .codex-flip .card {
+		--card-w: 250;
+		--card-h: 357;
+	}
+
+	#codex-detail > .codex-flip {
+		width: calc(250 * var(--px));
+		height: calc(357 * var(--px));
+	}
+
+	#codex-detail .codex-detail-text {
+		flex: 1;
+		min-width: 0;
+	}
+
+	#codex-detail.sheet-open + #codex-sheet-close {
+		display: grid;
+		place-items: center;
+		position: absolute;
+		right: calc(70 * var(--px));
+		bottom: calc(600 * var(--px));
+		z-index: 31;
+		width: calc(64 * var(--px));
+		height: calc(64 * var(--px));
+		border: calc(2 * var(--px)) solid #c9a45c;
+		border-radius: 50%;
+		background: #1a130c;
+		color: var(--color-sand);
+		font-size: calc(30 * var(--px));
+	}
+}

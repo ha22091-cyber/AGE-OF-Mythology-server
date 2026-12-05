@@ -7,8 +7,9 @@
 // Which seat sits at the bottom of the screen ("me") is the screen's business (js/ui/), not the engine's.
 //
 // A match goes through these phases (match.phase):
-//   "coin"      the hands are still empty. p1 calls heads or tails; whoever wins the toss goes first in round 1.
-//               Then each player gets 10 cards from their deck
+//   "coin"      the hands are still empty. p1 calls heads or tails; whoever calls it right wins the toss
+//   "first"     (2026-12-04, Hamza) the toss's winner chooses who goes first in round 1: themselves or the other
+//               player. Then each player gets 10 cards from their deck
 //   "redraw"    each player may swap up to 2 cards of their starting hand
 //   "play"      turns: on your turn you play one card or pass. When both have passed, the round ends
 //   "roundEnd"  the round's result is in match.rounds. The cards stay on the board until "nextRound"
@@ -16,6 +17,7 @@
 //
 // The moves:
 //   { type: "coin", seat: "p1", call: "heads" }   or "tails"
+//   { type: "first", seat, starts: "p2" }  only the toss's winner (match.coinWinner): starts = the seat that goes first
 //   { type: "redraw", seat, uid }       swaps that card for the top card of the deck
 //   { type: "keepHand", seat }          done redrawing
 //   { type: "play", seat, uid, row }    row: only for the horn (the row the player chose)
@@ -81,7 +83,8 @@ export function newMatch(players, seed = newSeed()) {
 		choice: null, // set while a player must pick a card (Resurrection): { seat, ability, from, cards } (abilities.js)
 		phase: "coin",
 		coin: null, // how the coin landed: "heads" or "tails"
-		firstPlayer: null, // the seat that won the coin toss
+		coinWinner: null, // the seat that won the coin toss: it chooses who goes first
+		firstPlayer: null, // the seat that goes first in round 1 (the winner's choice)
 		round: 1,
 		roundStarter: null, // the seat that started the current round
 		turn: null, // whose turn it is, in the "play" phase
@@ -111,6 +114,7 @@ function newPlayer(match, seat, name, deckList) {
 		rows: { close: [], ranged: [], siege: [] },
 		horns: { close: null, ranged: null, siege: null }, // the horn in the slot beside each row, or null
 		embers: { close: null, ranged: null, siege: null }, // Scorching Embers on each row: { turns, by }, or null
+		wards: [], // the rows the Seven-Eyed Bead protects this round (abilities.js, isShielded)
 		discard: [],
 		leader: createCard(match, deckList.leader),
 		leaderReady: true, // the crown stays lit until the leader's ability is used once per match
@@ -136,6 +140,8 @@ export function isAllowed(match, action) {
 	switch (action.type) {
 		case "coin":
 			return match.phase === "coin" && action.seat === "p1" && (action.call === "heads" || action.call === "tails");
+		case "first":
+			return match.phase === "first" && action.seat === match.coinWinner && SEATS.includes(action.starts);
 		case "redraw":
 			// A redraw also needs a card left in the deck to draw (otherwise the hand would lose a card).
 			return (
@@ -251,7 +257,11 @@ export function applyAction(match, action) {
 	switch (action.type) {
 		case "coin":
 			match.coin = random(match) < 0.5 ? "heads" : "tails";
-			match.firstPlayer = action.call === match.coin ? action.seat : other(action.seat);
+			match.coinWinner = action.call === match.coin ? action.seat : other(action.seat);
+			match.phase = "first";
+			break;
+		case "first":
+			match.firstPlayer = action.starts;
 			// The deal: each player gets the top 10 cards of their deck.
 			for (const seat of SEATS) draw(match[seat].deck, match[seat].hand, HAND_SIZE);
 			match.phase = "redraw";
@@ -551,9 +561,10 @@ function endRound(match, forcedWinner) {
 }
 
 // Whose move the match is waiting for right now: a list of seats (both, while both are still redrawing; empty at the
-// end of a round or of the match). The coin: the host (p1) calls it. A card to choose: only the chooser.
+// end of a round or of the match). The coin: the host (p1) calls it, then its winner picks who goes first. A card to choose: only the chooser.
 export function waitingFor(match) {
 	if (match.phase === "coin") return ["p1"];
+	if (match.phase === "first") return [match.coinWinner];
 	if (match.phase === "redraw") return SEATS.filter((seat) => match[seat].redrawsLeft > 0);
 	if (match.phase === "play") return [match.choice ? match.choice.seat : match.turn];
 	return [];
@@ -589,6 +600,7 @@ function nextRound(match) {
 			player.horns[row] = null;
 			player.embers[row] = null;
 		}
+		player.wards = []; // the Seven-Eyed Bead's ward lasts one round
 		player.leaderHorn = null; // a leader's horn lasts one round
 		player.passed = false;
 	}

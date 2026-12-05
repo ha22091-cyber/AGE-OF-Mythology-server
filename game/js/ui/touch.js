@@ -6,6 +6,11 @@
 // Only fingers: a mouse or a pen never gets here (pointerType), so on a PC nothing changes.
 // Android already turns a long press into a contextmenu by itself. When it does, ours isn't sent (one view, not two),
 // and if ours came first, Android's late one is stopped.
+// Is this a phone or a tablet (a finger, no mouse to hover)? The same test as css/mobile.css. (2026-12-04)
+export function isPhone() {
+	return matchMedia("(hover: none) and (pointer: coarse)").matches;
+}
+
 const HOLD_MS = 550; // how long the finger must stay
 const MOVE_PX = 12; // moving more than this is a swipe or a scroll, not a long press
 const AFTER_MS = 400; // the tap that comes right after the finger lifts is ignored for this long
