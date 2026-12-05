@@ -57,16 +57,18 @@ export const FACTION_STARTER_CARDS = {
 		hassan_i_sabbah: 1, antarah: 1, abla: 1, war_elephant: 1, abu_nuwas: 1, oraib: 1, manjaniq: 3, arrada: 3,
 		camel_archer: 3, hira_lancers: 3, desert_scout: 1, roc: 1, geshtinanna: 1, jinni_of_the_ring: 1, jafar_vizier: 1, forty_thief: 4, thief_captain: 1, ali_baba: 1, zarqa_al_yamama: 1, sinbad: 1,
 	}, // 30 units (The Three Apples is neutral now, in STARTER_DECK) + Geshtinanna + 1 placeholder Archer = 32
-	// Every Monsters unit, the gods too: 24 units.
+	// Every Monsters unit, the gods too: 26 units (Zhuk x2 since 2026-12-05).
 	monsters: {
 		old_man_of_the_sea: 1, tantal_of_the_marshes: 1, silat: 1, al_saluwa: 1, edimmu: 1, alu: 1, ghoul_corpse_eater: 1,
 		girtablilu: 4, humbaba: 1, ghoul_scavenger: 1, ghoul_stalker: 1, ghoul_ravager: 1, ghoul_hunter: 1, shadow_ghoul: 3,
 		kingu: 1, namtar: 1, sebettu_first: 1, sebettu_second: 1, sebettu_third: 1,
+		zhuk: 2, // moved from the Kurds (2026-12-05)
 	},
-	// Every Kurds unit (2026-12-02): 23 units since Salah ad-Din became the leader (2026-12-03), so the Kurds need no placeholders.
+	// Every Kurds unit (2026-12-02): 23 units (2026-12-05: Zhuk x2 went to the Monsters, Zarathustra and Zamanak came in), so the Kurds need no placeholders.
 	kurds: {
-		kawa: 1, sharafkhan: 1, dimdim: 1, mem: 1, zin: 1, zembilfiros: 1, peri: 1, kecelok: 1, dew: 1,
-		zhuk: 2, salim_si_tanga: 1, jawamer_agha: 1, zulal_agha: 1, mahmoud_beg: 1, dara_agha: 1, mariwan_rider: 7,
+		kawa: 1, zarathustra: 1, zamanak: 1, sharafkhan: 1, dimdim: 1, mem: 1, zin: 1, zembilfiros: 1, peri: 1, kecelok: 1, dew: 1,
+		salim_si_tanga: 1, jawamer_agha: 1, zulal_agha: 1, mahmoud_beg: 1, dara_agha: 1,
+		mariwan_1: 1, mariwan_2: 1, mariwan_3: 1, mariwan_4: 1, mariwan_5: 1, mariwan_6: 1, mariwan_7: 1,
 	},
 };
 
@@ -103,6 +105,11 @@ export function canUse(card, faction) {
 export function repairDeck(deck, faction) {
 	const cards = {};
 	for (const [id, copies] of Object.entries(deck.cards || {})) {
+		// The 7 plain Horsemen of Mariwan became 7 cards (2026-12-05): a saved deck's copies become mariwan_1, _2, ...
+		if (id === "mariwan_rider") {
+			for (let i = 1; i <= Math.min(copies, 7); i++) if (canUse(CARDS[`mariwan_${i}`], faction)) cards[`mariwan_${i}`] = 1;
+			continue;
+		}
 		if (CARDS[id] && CARDS[id].type !== "leader" && canUse(CARDS[id], faction)) cards[id] = copies;
 	}
 	const leader = CARDS[deck.leader];

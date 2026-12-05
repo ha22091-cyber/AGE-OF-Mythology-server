@@ -585,8 +585,8 @@
 		<div id="coin-toss" class="overlay" hidden>
 			<h2 id="coin-question">Heads or tails?</h2>
 			<div id="coin">
-				<span class="coin-face heads">👑</span>
-				<span class="coin-face tails">📜</span>
+				<img class="coin-face heads" src="assets/coin/coin_heads.webp" alt="Heads" draggable="false">
+				<img class="coin-face tails" src="assets/coin/coin_tails.webp" alt="Tails" draggable="false">
 			</div>
 			<div class="coin-buttons" id="coin-buttons">
 				<button class="overlay-button" data-call="heads">Heads</button>
@@ -766,7 +766,7 @@
 					<form id="sign-in-form" novalidate hidden>
 						<label class="field" id="nickname-field">
 							<span>Nickname</span>
-							<input id="nickname" autocomplete="username" maxlength="16" spellcheck="false" placeholder="e.g. DuneWalker">
+							<input id="nickname" type="text" name="nickname" autocomplete="nickname" maxlength="16" spellcheck="false" placeholder="e.g. DuneWalker">
 							<small class="field-hint">Your <b>game nickname</b>, not your email.</small>
 						</label>
 						<label class="field" id="password-field">

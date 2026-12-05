@@ -76,7 +76,7 @@ for (const [id, card] of Object.entries(CARDS)) {
 	if (ability && ability.targetsOwnUnit && card.type !== "special") problem('the decoy goes on special cards: type: "special".');
 	// The second batch (2026-11-16).
 	if (card.ability === "possess" && card.faction !== "monsters") problem('Possessed is for Monsters cards only: faction: "monsters".');
-	for (const id of ["possess", "burden", "wailing", "paralyze", "freeze", "agile", "avenger", "mimic", "corpse_eater", "royal_command", "draw", "pantheon", "vow"]) {
+	for (const id of ["possess", "burden", "wailing", "paralyze", "freeze", "agile", "avenger", "mimic", "corpse_eater", "royal_command", "draw", "pantheon", "vow", "pickpocket"]) {
 		if (card.ability === id && card.type !== "unit") problem(`${ABILITIES[id].name} goes on unit cards: type: "unit".`);
 	}
 	// Old Mesopotamia's three (2026-11-24): unit cards of that faction. The Royal Scribe is open to every faction

@@ -1609,26 +1609,27 @@ export const CARDS = {
 		count: "",
 		quote: "I am Pazuzu, son of Hanbi, king of the evil wind demons.",
 	},
-	// SHAHMARAN, LEADER (2026-12-03, Hamza: every faction gets 2 leaders): the wise queen of the snakes of Kurdish folk
-	// tales, who knew every secret of medicine. Ability: Resurrection (choose a unit from your discard pile, it's
-	// played at once). Picture: a Mardin glass painting of Shahmaran (Wikimedia Commons, by Şeb, CC BY-SA 3.0).
-	shahmaran: {
-		name: "Shahmaran",
+	// AHURA MAZDA, LEADER (2026-12-05, Hamza): replaces Shahmaran as the Kurds' second leader ("I will remove Shahmaran and
+	// instead this guy"). The supreme god of truth and light in the Avestan (Zoroastrian) tradition; Hamza OK'd the
+	// religion rule for him. Ability: SOVEREIGN LIGHT (abilities.js): all weather leaves the board and every curse on
+	// your side is lifted. Picture: Hamza's golden armoured king with the flaming sword.
+	ahura_mazda: {
+		name: "Ahura Mazda",
 		faction: "kurds",
 		type: "leader",
 		row: "",
 		power: "",
-		ability: "resurrection",
+		ability: "sovereign_light",
 		group: "",
-		image: "shahmaran_glass.jpg",
+		image: "ahura_mazda.jpg",
 		count: "",
-		quote: "Every cure I know has a price. Keep my secret, and live.",
+		quote: "Where truth and clarity stand, shadow loses its footing.",
 	},
 	// ---------- KURDS (2026-12-02, Hamza's Kurdish_Cards_and_Abilities file + his pasted Horsemen of Mariwan) ----------
 	// NO ABILITIES for now (Hamza, 2026-12-02 evening): only power, row, picture and codex. He'll choose the abilities later.
 	// Gold cards are legendary. Pictures: his Telegram
-	// paintings (Downloads\Telegram Desktop\photo_N). Zarathustra, Ahura Mazda and Ahriman are NOT added (religious-book
-	// rule, asked). Zamanak is left out too (no fitting picture; Hamza: leave out what doesn't fit). Shahmaran is a Kurds LEADER since 2026-12-03. The Kurds have no leader and no perk yet, so no Kurds deck can be played yet.
+	// paintings (Downloads\Telegram Desktop\photo_N). Zarathustra, Ahura Mazda and Ahriman were NOT added (religious-book
+	// rule, asked); on 2026-12-05 Hamza added Zarathustra (unit) and Ahura Mazda (leader). Ahriman stays out. Zamanak is left out too (no fitting picture; Hamza: leave out what doesn't fit). Shahmaran is a Kurds LEADER since 2026-12-03. The Kurds have no leader and no perk yet, so no Kurds deck can be played yet.
 	kawa: {
 		name: "Kawa the Blacksmith",
 		faction: "kurds",
@@ -1640,6 +1641,21 @@ export const CARDS = {
 		image: "kawa.jpg",
 		count: 1,
 		quote: "Light the fires on the mountains: the tyrant's night is over.",
+		legendary: true,
+	},
+	// ZARATHUSTRA (2026-12-05, Hamza's Kurdish file V2, which he now lets in): Gold = legendary, ranged 9. Ability:
+	// ONLY "remove all the weather" (Hamza: "his ability is only this"), so Enki's Clear the Skies. No picture yet.
+	zarathustra: {
+		name: "Zarathustra",
+		faction: "kurds",
+		type: "unit",
+		row: "ranged",
+		power: 9,
+		ability: "clear_skies",
+		group: "",
+		image: "zarathustra.jpg",
+		count: 1,
+		quote: "Truth stands clear against every shadow when conscience chooses the light.",
 		legendary: true,
 	},
 	// SALAH AD-DIN, LEADER (2026-12-03, Hamza): the Kurds' leader, in place of Bedir Khan Beg (removed). Was a legendary
@@ -1745,6 +1761,21 @@ export const CARDS = {
 		count: 1,
 		quote: "Kings have swords. I have jokes, and I am still alive.",
 	},
+	// ZAMANAK (2026-12-05, Hamza): the Kurdish trickster, power 4 (the doc's Bronze). Ability: PICKPOCKET (his own pick,
+	// in place of the doc's Pilfer): the top 2 cards of the opponent's deck go into your hand. The doc says "Flexible
+	// row"; close for now. Picture: the doc's (Hamza may send a trickster picture later).
+	zamanak: {
+		name: "Zamanak",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 4,
+		ability: "pickpocket",
+		group: "",
+		image: "zamanak.jpg",
+		count: 1,
+		quote: "What slips from a careless hand soon strengthens another's blade.",
+	},
 	dew: {
 		name: "Dêw",
 		faction: "kurds",
@@ -1758,9 +1789,11 @@ export const CARDS = {
 		quote: "The mountain path is mine. Pay the toll, or be the toll.",
 		legendary: true,
 	},
+	// ZHUK moved to the MONSTERS (2026-12-05, Hamza: "I just want to make it a monster"), with his new picture
+	// (a creature at a door, zhuk.jpg). His ability (Night's Lure in the doc) is waiting for Hamza's pick.
 	zhuk: {
 		name: "Zhuk",
-		faction: "kurds",
+		faction: "monsters",
 		type: "unit",
 		row: "ranged",
 		power: 5,
@@ -1830,20 +1863,91 @@ export const CARDS = {
 		count: 1,
 		quote: "They are many. Good: more of them to fall.",
 	},
-	// THE OTHER SEVEN HORSEMEN OF MARIWAN (2026-12-02, Hamza: use the remaining Telegram pictures). Their names aren't
-	// in Hamza's text yet, so they are one card with 7 copies; each copy picks one of the 7 pictures (images).
-	// No ability for now (Hamza will choose later). Power 3 like the named horsemen.
-	mariwan_rider: {
-		name: "Horseman of Mariwan",
+	// THE OTHER SEVEN HORSEMEN OF MARIWAN (2026-12-02, Hamza: use the remaining Telegram pictures). Until 2026-12-05 they
+	// were one card (mariwan_rider) with 7 copies and 7 random pictures. Hamza, 2026-12-05: one card per picture, power 8,
+	// all with Buff. Their names aren't in his file, so they are numbered (I to VII) until he gives names.
+	mariwan_1: {
+		name: "Horseman of Mariwan I",
 		faction: "kurds",
 		type: "unit",
 		row: "close",
-		power: 3,
-		ability: "vanguard",
+		power: 8,
+		ability: "buff",
 		group: "",
 		image: "mariwan_1.jpg",
-		images: ["mariwan_1.jpg", "mariwan_2.jpg", "mariwan_3.jpg", "mariwan_4.jpg", "mariwan_5.jpg", "mariwan_6.jpg", "mariwan_7.jpg"],
-		count: 7,
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_2: {
+		name: "Horseman of Mariwan II",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_2.jpg",
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_3: {
+		name: "Horseman of Mariwan III",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_3.jpg",
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_4: {
+		name: "Horseman of Mariwan IV",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_4.jpg",
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_5: {
+		name: "Horseman of Mariwan V",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_5.jpg",
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_6: {
+		name: "Horseman of Mariwan VI",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_6.jpg",
+		count: 1,
+		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
+	},
+	mariwan_7: {
+		name: "Horseman of Mariwan VII",
+		faction: "kurds",
+		type: "unit",
+		row: "close",
+		power: 8,
+		ability: "buff",
+		group: "",
+		image: "mariwan_7.jpg",
+		count: 1,
 		quote: "Twelve riders came down from the mountains. Count again: we are still twelve.",
 	},
 };

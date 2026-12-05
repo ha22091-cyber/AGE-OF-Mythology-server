@@ -57,7 +57,8 @@
 
 /* ---------- The coin toss ---------- */
 
-/* A gold coin with two faces: heads (👑) in front, tails (📜) on the back. Your pictures can replace them later. */
+/* A gold coin with two faces (2026-12-05, Hamza's pictures in assets/coin/): heads, the cuneiform sign, in front;
+   tails, the ziggurat, on the back. */
 #coin {
 	position: relative;
 	width: calc(220 * var(--px));
@@ -68,15 +69,11 @@
 .coin-face {
 	position: absolute;
 	inset: 0;
-	display: grid;
-	place-items: center;
+	width: 100%;
+	height: 100%;
 	border-radius: 50%;
-	background: radial-gradient(circle at 35% 30%, #fff1c4, var(--color-sand) 55%, #8a6326);
-	box-shadow:
-		inset 0 0 0 calc(8 * var(--px)) #a37a35,
-		inset 0 0 0 calc(12 * var(--px)) #f3d48a,
-		0 calc(8 * var(--px)) calc(24 * var(--px)) rgba(0, 0, 0, 0.7);
-	font-size: calc(100 * var(--px));
+	box-shadow: 0 calc(8 * var(--px)) calc(24 * var(--px)) rgba(0, 0, 0, 0.7);
+	pointer-events: none;
 	backface-visibility: hidden; /* a face can't be seen from behind: the other face shows instead */
 }
 

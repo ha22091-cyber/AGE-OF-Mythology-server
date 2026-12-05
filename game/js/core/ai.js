@@ -70,6 +70,8 @@ const PLANS = {
 	library: { extra: (now) => (now.deckLeft > 0 ? 1 : 0) },
 	// One card off the top of the opponent's deck.
 	steal: { extra: (now) => (now.theirDeckLeft > 0 ? settings.cardWorth : 0) },
+	// Zamanak's Pickpocket: up to 2 cards off the top of the opponent's deck.
+	pickpocket: { extra: (now) => Math.min(2, now.theirDeckLeft) * settings.cardWorth },
 	// Seeing one card of their hand: worth a little, while they hold a card it hasn't seen.
 	reveal: { extra: (now) => (now.unseenInTheirHand > 0 ? 1 : 0) },
 	// On the opponent's spy lying on our side: it comes to our hand, and next turn we play it back onto their
@@ -141,6 +143,8 @@ const PLANS = {
 	clear: { hold: true },
 	// The Red King: wait until Crimson Flame scores at least 4 on activation.
 	crimson_flame: { hold: true, until: 4 },
+	// Ahura Mazda's Sovereign Light: like Clear Weather, kept until it's worth something.
+	sovereign_light: { hold: true },
 	// summon, buff, bond, agile, mimic: no line. The score shows everything they do.
 };
 

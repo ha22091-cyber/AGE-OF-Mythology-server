@@ -211,6 +211,19 @@ export const ABILITIES = {
 		},
 	},
 
+	// PICKPOCKET (Zamanak, Kurds; Hamza 2026-12-05: "you play it at your side, but you're gonna get 2 cards from your
+	// opponent's deck"): a unit. When it's played, the top 2 cards of your opponent's deck go into your hand, and are
+	// yours now (like the Tablets of Destiny, on a unit). The deck order is the match's own, so online stays in step.
+	pickpocket: {
+		name: "Pickpocket",
+		description: "When played, take the top 2 cards of your opponent's deck into your hand.",
+		onPlay(match, card, seat) {
+			const stolen = match[other(seat)].deck.splice(0, 2);
+			for (const c of stolen) c.owner = seat;
+			match[seat].hand.push(...stolen);
+		},
+	},
+
 	// THE HORN: a special card. You choose one of your rows; it goes in the slot beside that row, and every unit
 	// in that row counts double (see powerOf below). One horn per row.
 	horn: {
@@ -917,6 +930,24 @@ export const ABILITIES = {
 		},
 	},
 
+	// SOVEREIGN LIGHT (Ahura Mazda, the Kurds' second leader; Hamza 2026-12-05: "this guy can remove any weather or some
+	// kind of spell that is on the board"). Once per match, two things at once:
+	//   1. All the weather leaves the board, on both sides, like the Clear Weather card (frost melts too).
+	//   2. Every curse on YOUR side is lifted, on all three rows, like the Seven-Eyed Bead (Wailing Heads, paralysis,
+	//      the Three Apples' doom). No ward, though. Your own curses on the opponent stay.
+	// No row or mode to pick: the move is just { type: "leader", seat }.
+	sovereign_light: {
+		name: "Sovereign Light",
+		description: "All the weather leaves the board, on both sides, and every curse on your side is lifted (Wailing Heads, paralysis, frost, the Three Apples).",
+		leaderOnly: true,
+		onPlay(match, card, seat) {
+			for (const w of match.weather) match[w.owner].discard.push(w);
+			match.weather = [];
+			for (const side of ["p1", "p2"]) for (const r of ROWS) for (const c of match[side].rows[r]) delete c.frozen;
+			for (const r of ROWS) liftCurse(match, seat, r);
+		},
+	},
+
 	// KING OF URUK (Gilgamesh, Mesopotamia's leader; Hamza 2026-12-02): once per match, two things at once.
 	//   1. Your CLOSE COMBAT row counts double until the round ends, like a horn beside it (leaderHorn, see powerOf).
 	//      It does NOT stack with a horn: a row is doubled once at most, and no horn can be played on that row then.
@@ -1381,7 +1412,7 @@ const TRIAD = ["anu", "enlil", "enki"];
 // to make another god count.
 const ANU_GODS = ["enlil", "enki", "shamash"];
 // The Horsemen of Mariwan (Kurds), for Night Vanguard: every card id that is one of the twelve riders.
-const MARIWAN = ["salim_si_tanga", "jawamer_agha", "zulal_agha", "mahmoud_beg", "dara_agha", "mariwan_rider"];
+const MARIWAN = ["salim_si_tanga", "jawamer_agha", "zulal_agha", "mahmoud_beg", "dara_agha", "mariwan_1", "mariwan_2", "mariwan_3", "mariwan_4", "mariwan_5", "mariwan_6", "mariwan_7"];
 const PILFER_AMOUNT = 2; // Sleight of Hand: how much it steals (change freely)
 const VOW_DAMAGE = 3; // Vow of Vengeance (Al-Zir Salim): the damage when he is played behind on the board
 const VOW_GAIN = 1; // Vow of Vengeance: what he gains for each unit on his side that is destroyed (Hamza 2026-12-05)

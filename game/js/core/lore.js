@@ -984,12 +984,28 @@ export const LORE = {
 		fact: "Similar bald trickster heroes appear in Turkish (Keloğlan) and Persian (Kachal) tales: the bald boy is one of the region's favourite folk heroes.",
 		source: "Kurdish folk tales of Keçelok.",
 	},
+	// Zarathustra: the text of Hamza's Kurdish file V2 (2026-12-05).
+	ahura_mazda: {
+		who: "Ahura Mazda (ئاهوورامەزدا · أهورا مزدا): supreme deity of truth, wisdom, and light in Avestan and Zoroastrian tradition, standing at the center of the ethical struggle between order and chaos.",
+		from: "Mythology and philosophy · Avestan and Zoroastrian tradition",
+		story: "Ahura Mazda stands at the summit of Avestan and Zoroastrian thought as the source of Asha—cosmic truth, right order, and luminous wisdom that holds creation together against encroaching disorder. Rather than ruling through blind caprice, his sovereignty is inseparable from moral discernment, clear sight, and the deliberate choice of good over falsehood. Across ancient hymns and philosophical reflections, his radiance cuts through obscuring fogs and strikes back against creatures born of darkness and corruption. Those who align themselves with his order find their ranks steadied against harsh winds and sudden blight.",
+	},
+	zarathustra: {
+		who: "Zarathustra (زەردەشت · زرادشت): ancient prophet and religious reformer whose teachings, preserved in the Avestan tradition, emphasize truth, righteousness (Asha), and moral choice, holding a prominent place in Kurdish historical and philosophical writings (noting that his Kurdish identity is a subject of historical and cultural interpretation rather than established consensus).",
+		from: "Philosophy and spiritual heritage · Avestan tradition and regional history",
+		story: "Zarathustra emerges in ancient tradition as a voice calling humanity toward deliberate moral choice, clear thought, and alignment with Asha—truth and cosmic order—amid competing claims of power. Rather than reducing faith to passive ritual, his teachings place responsibility squarely upon human conscience to discern light from deception and act with integrity. Across centuries, his words and philosophical legacy echoed deeply through regional thought and Kurdish literary and historical reflection. Where storms gather or morale falters, that steadying clarity restores balance and sharpens resolve from afar.",
+	},
 	dew: {
 		who: "The Dêw (Div), a giant demon or ogre of Kurdish and Persian folklore.",
 		from: "Kurdish and Persian folklore",
 		story: "The dêw is a towering, horned monster of the wild mountains, with enormous strength and an appetite for travellers. In the tales, heroes must defeat or outwit a dêw to rescue a princess or win a treasure, and the clever ones win by tricking it rather than by fighting it.",
 		fact: "In the Shahnameh, the hero Rostam's seventh and hardest labour is to kill the White Div in its cave.",
 		source: "Kurdish folk tales; Ferdowsi, 'Shahnameh' (the Seven Labours of Rostam).",
+	},
+	zamanak: {
+		who: "Zamanak (زمانەک): an agile, elusive trickster figure from localized folk tales, linked in some accounts to nighttime wandering and deftly slipping past guards to pilfer supplies or disrupt plans.",
+		from: "Folklore and trickster tales · Kurdistan, localized oral accounts (still to be verified)",
+		story: "Zamanak moves with light, darting steps through dark alleys, camps, and contested ground, slipping past watchful eyes where heavier fighters would be spotted immediately. Rather than engaging in prolonged duels, Zamanak targets moments of weakness—lifting supplies, weakening a faltering foe, and funneling that stolen edge straight to an ally in need. In folk accounts, Zamanak represents nimble disruption and quiet opportunism—a small, quick spark that tips the balance in your favor.",
 	},
 	zhuk: {
 		who: "Zhuk, a night creature of regional Kurdish folk accounts.",
@@ -1033,10 +1049,10 @@ export const LORE = {
 		fact: "See the Twelve Horsemen of Mariwan.",
 		source: "Kurdish epic of the Twelve Horsemen of Mariwan; Hamza's card notes.",
 	},
-	mariwan_rider: {
+	mariwan_1: {
 		who: "One of the Twelve Horsemen of Mariwan (Dwanze Swarey Merîwanê).",
 		from: "Kurdish oral and literary tradition · Dwanze Swarey Merîwanê",
-		story: "The Twelve Horsemen of Mariwan are remembered in Kurdish epic as a small band of riders from the mountains around Mariwan who faced much larger forces with courage, night raids, cunning and loyalty to each other. Five of them have their own cards; this card stands for the other riders of the twelve.",
+		story: "The Twelve Horsemen of Mariwan are remembered in Kurdish epic as a small band of riders from the mountains around Mariwan who faced much larger forces with courage, night raids, cunning and loyalty to each other. Five of them have their own cards; these seven cards stand for the other riders of the twelve.",
 		fact: "The story is told in Kurdish epic song and has been retold in poetry and books.",
 		source: "Kurdish epic of the Twelve Horsemen of Mariwan; Hamza's card notes.",
 	},
@@ -1044,4 +1060,5 @@ export const LORE = {
 // The three Sebettu cards share one story.
 LORE.sebettu_second = LORE.sebettu_first;
 LORE.sebettu_third = LORE.sebettu_first;
+for (let i = 2; i <= 7; i++) LORE[`mariwan_${i}`] = LORE.mariwan_1; // the seven numbered Horsemen share one story
 LORE.zin = LORE.mem; // Mem and Zîn share one story
