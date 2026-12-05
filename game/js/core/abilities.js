@@ -299,11 +299,15 @@ export const ABILITIES = {
 	//   1. When played: if you had fewer units on the board than your opponent (counted before he came), your
 	//      opponent's strongest unit takes 3 damage (legendary units and the Bead's row are safe). At 0 power it is
 	//      destroyed, like the Red King's fire.
-	//   2. While he is on the board, he gains +1 every time another unit on his side is destroyed (Scorch, the
-	//      Three Apples, fire, a wish's sacrifice...). The end of a round is not destroying: see destroy (below).
+	//   2. While he is on the board, he gains +1 (VOW_GAIN) for EVERY other unit on his side that is destroyed, on
+	//      any row (Hamza 2026-12-05): a Scorch that burns 3 of your units is +3, a Genie's wish that sacrifices
+	//      your units is +1 for each, the Three Apples, fire... The end of a round is
+	//      not destroying: see destroy (below). It goes by the ABILITY, not the card, so a copy works the same: a
+	//      Shapeshifter that turned into him, a Corpse Eater that ate him, Al-Zir lured over by Majnoon (he is
+	//      on YOUR side then, so he avenges YOUR units).
 	vow: {
 		name: "Vow of Vengeance",
-		description: "When played, if you have fewer units on the board than your opponent, their strongest unit takes 3 damage. Gains +1 power whenever another unit on your side is destroyed.",
+		description: "When played, if you have fewer units on the board than your opponent, their strongest unit takes 3 damage. Gains +1 power for every other unit on your side that is destroyed.",
 		onPlay(match, card, seat) {
 			const side = other(seat);
 			const mine = unitCount(match, seat) - 1; // he is already on his row: count the board before he came
@@ -887,6 +891,21 @@ export const ABILITIES = {
 		},
 	},
 
+	// KING OF THE WIND DEMONS (Pazuzu, the Monsters' leader, Hamza 2026-12-05: "like Gwent"): like Foltest's leader
+	// in Gwent, a Sandstorm card is taken from your deck and played at once, for free. No Sandstorm left in your deck
+	// (or one already on the board): nothing happens, and the leader is still used up.
+	pazuzu_storm: {
+		name: "King of the Wind Demons",
+		description: "Take a Sandstorm card from your deck and play it at once. If there's none in your deck, nothing happens.",
+		onPlay(match, card, seat) {
+			const deck = match[seat].deck;
+			const storm = deck.find((c) => c.ability === "sandstorm");
+			if (!storm || weatherOn(match, ABILITIES.sandstorm.weatherRow)) return;
+			deck.splice(deck.indexOf(storm), 1);
+			weather(match, storm);
+		},
+	},
+
 	// CLEAR THE SKIES (Enki, Hamza 2026-12-02): a unit. When it's played, all the weather leaves the board, on both
 	// sides, like the Clear Weather card (each weather card goes to its owner's discard pile). Enki stays on his row.
 	clear_skies: {
@@ -1063,7 +1082,8 @@ export function destroy(match, card, side, burned = false) {
 	const ability = ABILITIES[card.ability]; // read first: a Corpse Eater forgets its meal in toDiscard
 	toDiscard(match, card, side, burned);
 	if (ability && ability.onDestroyed) ability.onDestroyed(match, card, side);
-	// Vow of Vengeance: every Al-Zir Salim still on this side gains +1 (the destroyed card is off the board already).
+	// Vow of Vengeance: every unit with that ability still on this side gains VOW_GAIN (+1): Al-Zir Salim, or a card
+	// that copied him (Shapeshift, Corpse Eater). The destroyed card is off the board already, so he never counts himself.
 	if (card.type === "unit") {
 		for (const row of ROWS) {
 			for (const avenger of match[side].rows[row]) {
@@ -1364,7 +1384,7 @@ const ANU_GODS = ["enlil", "enki", "shamash"];
 const MARIWAN = ["salim_si_tanga", "jawamer_agha", "zulal_agha", "mahmoud_beg", "dara_agha", "mariwan_rider"];
 const PILFER_AMOUNT = 2; // Sleight of Hand: how much it steals (change freely)
 const VOW_DAMAGE = 3; // Vow of Vengeance (Al-Zir Salim): the damage when he is played behind on the board
-const VOW_GAIN = 1; // Vow of Vengeance: what he gains each time a unit on his side is destroyed
+const VOW_GAIN = 1; // Vow of Vengeance: what he gains for each unit on his side that is destroyed (Hamza 2026-12-05)
 
 // How many units lie on `seat`'s rows (any unit: a spy the opponent put there counts for this side too).
 function unitCount(match, seat) {

@@ -9,7 +9,7 @@
 // Like everything in js/net/, this is NOT part of the rules engine (core/): the engine stays offline.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
 // Has firebase-config.js been filled in yet? (While it still says PASTE_..., nothing online can work.)
@@ -17,4 +17,9 @@ export const configured = !Object.values(firebaseConfig).some((value) => String(
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// OFFLINE CACHE (server version, 2026-12-05): Firestore keeps a copy of what it already read on this computer.
+// A reload, or coming back to the lobby, then asks the server only for what CHANGED. Safe for matches: the match
+// screen only plays moves that come from the server (fromServer in online-match.js).
+export const db = initializeFirestore(app, {
+	localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+});

@@ -1594,19 +1594,20 @@ export const CARDS = {
 		count: "",
 		quote: "Seven kings divide the week; Tuesday, the blade, and the flame belong to me.",
 	},
-	// KING OF THE JINN (2026-12-03, back from the codex): a second Monsters leader, Steal (the old codex sample).
-	// Picture: Maymun, the Black King of Saturday, from the Kitab al-Bulhan (Bodleian, 14th c.; PR FILE 06_bulhan_devils).
-	king_of_the_jinn: {
-		name: "King of the Jinn",
+	// PAZUZU (2026-12-05, Hamza): the Monsters' second leader, in place of the King of the Jinn (removed, Hamza: "Remove
+	// the other one. Not the red"). King of the Wind Demons: a Sandstorm from your deck is played at once, like
+	// Foltest's fog in Gwent (abilities.js, pazuzu_storm). Picture: Hamza's demon on a sandstorm background.
+	pazuzu: {
+		name: "Pazuzu",
 		faction: "monsters",
 		type: "leader",
 		row: "",
 		power: "",
-		ability: "steal",
+		ability: "pazuzu_storm",
 		group: "",
-		image: "king_of_the_jinn.jpg",
+		image: "pazuzu.jpg",
 		count: "",
-		quote: "Wish carefully.",
+		quote: "I am Pazuzu, son of Hanbi, king of the evil wind demons.",
 	},
 	// SHAHMARAN, LEADER (2026-12-03, Hamza: every faction gets 2 leaders): the wise queen of the snakes of Kurdish folk
 	// tales, who knew every secret of medicine. Ability: Resurrection (choose a unit from your discard pile, it's

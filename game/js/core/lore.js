@@ -602,6 +602,14 @@ export const LORE = {
 		fact: "The 14th-century 'Book of Wonders' (Kitab al-Bulhan), made in Baghdad, has paintings of these jinn kings. Some of this game's monster art comes from it.",
 		source: "Kitab al-Bulhan, Bodleian Library, Oxford.",
 	},
+	// The King of the Jinn's card was removed on 2026-12-05 (Pazuzu took his place); his story stays here unused.
+	pazuzu: {
+		who: "Pazuzu, the Mesopotamian king of the wind demons, son of the god Hanbi.",
+		from: "Mesopotamian mythology · Assyria and Babylonia, 1st millennium BC",
+		story: "The Assyrians and Babylonians believed the scorching winds from the desert, which brought sandstorms, fever and famine, were sent by Pazuzu. He was drawn with a dog-like face, bulging eyes, an eagle's talons, the tail of a scorpion and four wings, one raised hand calling up the wind. Yet he was not only feared. Pazuzu was the enemy of the demoness Lamashtu, who attacked mothers and newborn babies, so people hung his image in their homes to chase her away: one evil demon set against another.",
+		fact: "Small bronze Pazuzu heads were worn as amulets by pregnant women for protection. Thousands of years later, a Pazuzu statue opens the film 'The Exorcist' (1973).",
+		source: "The bronze Pazuzu statuette in the Louvre (AO 22205), whose inscription has his own boast; F. A. M. Wiggermann, 'The Four Winds and the Origins of Pazuzu' (2007).",
+	},
 	red_king: {
 		who: "Al-Ahmar, the Red King of the Jinn—lord of Tuesday, Mars, and smokeless fire.",
 		from: "Arabic magic books and folklore · Kitab al-Bulhan",

@@ -138,7 +138,7 @@ export async function startOnline(id) {
 			// Both results counted: the match and its moves are deleted (js/net/online.js, "Cleaning up"). Only tidying:
 			// if it fails, it's done later from the lobby.
 			stopWatching();
-			net.clearIfDone(id).catch((error) => console.warn("The match wasn't cleared yet:", error));
+			// Server version: no clean-up right after the match (fewer reads); the lobby's daily sweep deletes it.
 		},
 	};
 

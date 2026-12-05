@@ -38,10 +38,12 @@ import {
 import { newSeed } from "../core/random.js";
 import { deckOrder } from "../core/deck.js";
 
-export const WAITING_GONE_MS = 150 * 1000; // a waiting game whose host hasn't been seen for this long is hidden (closed tab)
+// SERVER VERSION (2026-12-05): slower timers, fewer writes, so more students fit in the free Firebase plan.
+export const WAITING_GONE_MS = 5 * 60 * 1000; // a waiting game whose host hasn't been seen for this long is hidden (closed tab)
 export const PLAYING_GONE_MS = 15 * 60 * 1000; // a match with no move for this long is hidden from the live games
-export const HEARTBEAT_MS = 60 * 1000; // how often a waiting host, and everyone in the lobby, says "still here"
-const ONLINE_MS = 2.5 * 60 * 1000; // someone seen in the lobby this recently counts as online
+export const HEARTBEAT_MS = 2 * 60 * 1000; // how often a waiting HOST says "still here"
+export const PRESENCE_MS = 3 * 60 * 1000; // how often someone in the LOBBY says "I'm here"
+const ONLINE_MS = 7 * 60 * 1000; // someone seen in the lobby this recently counts as online
 
 const matches = collection(db, "matches");
 const matchRef = (id) => doc(db, "matches", id);
@@ -181,10 +183,16 @@ export async function joinGame(id, player, deck) {
 // match }]. Gives back a function that stops listening.
 export function watchLobby(back, onError) {
 	return onSnapshot(
-		query(matches, where("status", "in", ["waiting", "playing"])),
+		query(matches, where("status", "==", "waiting")), // server version: waiting games only (a move costs no lobby read)
 		(snapshot) => back(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
 		onError
 	);
+}
+
+// THE LIVE GAMES, asked for once (not live): the matches being played right now. One read per match.
+export async function liveMatches() {
+	const snapshot = await getDocs(query(matches, where("status", "==", "playing")));
+	return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 
 // THE LEADERBOARD: the n players with the most wins.
@@ -199,7 +207,7 @@ export async function rankOf(wins) {
 	return count.data().count + 1;
 }
 
-// PLAYERS ONLINE: "I'm in the lobby" (call it every HEARTBEAT_MS), and how many were there lately.
+// PLAYERS ONLINE: "I'm in the lobby" (call it every PRESENCE_MS), and how many were there lately.
 // watching: the id of the match you're watching, or left out.
 export function here(nickname, watching = null) {
 	if (!uid()) return Promise.resolve(); // signed out in the meantime: nothing to say
@@ -427,7 +435,7 @@ export async function clearIfDone(id) {
 
 // When you open the lobby: your own matches that are done or left behind are deleted (at most 5, and at most once
 // every 6 hours on this computer, so it costs almost nothing). Errors are only written in the Console: it's tidying.
-const SWEEP_EVERY_MS = 6 * 60 * 60 * 1000;
+const SWEEP_EVERY_MS = 24 * 60 * 60 * 1000; // server version: once a day
 export async function sweepMyOldMatches() {
 	const me = uid();
 	if (!me) return 0;
@@ -439,7 +447,7 @@ export async function sweepMyOldMatches() {
 	const snapshot = await getDocs(query(matches, where("players", "array-contains", me)));
 	const old = snapshot.docs.map((d) => ({ id: d.id, ...d.data() })).filter((m) => isDone(m) || isStale(m));
 	let cleared = 0;
-	for (const match of old.slice(0, 5)) {
+	for (const match of old.slice(0, 20)) {
 		try {
 			await clearMatch(match.id);
 			cleared++;

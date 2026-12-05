@@ -53,6 +53,7 @@ const ABILITY_ICONS = {
 	kur: "card_ability_scorch.png", // Mouth of Kur (2026-12-02): the reference's Scorch skull for units (Hamza's pick)
 	vanguard: "card_ability_bond.png", // Night Vanguard (Kurds, 2026-12-02): the Tight Bond icon, reused (riders together)
 	pilfer: "card_ability_steal.png", // Sleight of Hand (Kurds, 2026-12-02): the Steal icon, reused
+	vow: "card_ability_vow.png", // Vow of Vengeance (Al-Zir Salim, 2026-12-05, our own: a sword point down, a drop of blood falling from it)
 	royal_command: "card_ability_morale.png", // Royal Command (Sargon): the plus (Morale) icon, Hamza 2026-12-02 (the crown icon is no longer used)
 	decoy: false,
 };
@@ -110,7 +111,7 @@ const ABILITY_PLACEHOLDERS = {
 	buff: "💪", rally: "💪", bond: "🤝", pantheon: "✴️", wish: "🧞", sunstroke: "🥵", sandstorm: "🌪️", rain: "🌧️",
 	possess: "👻", burden: "🧓", avenger: "🔁", mimic: "🐺", lovers: "💞", transform: "🌕", scorch: "🔥", kur: "💀", clear: "☀️", wailing: "😱", bead: "🧿",
 	lure: "🌀", destiny: "📜", eye: "⚖️", scribe: "📜", draw: "📜", gardens: "🌴", corpse_eater: "🦴", royal_command: "💪", vanguard: "🐎", pilfer: "🖐️",
-	paralyze: "💤", freeze: "❄️", doom: "🍎", vow: "🩸",
+	paralyze: "💤", freeze: "❄️", doom: "🍎", vow: "🩸", pazuzu_storm: "🌪️",
 };
 
 // Remembers which card each element shows, so the card view knows what was right-clicked.

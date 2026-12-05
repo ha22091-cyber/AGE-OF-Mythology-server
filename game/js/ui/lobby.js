@@ -39,7 +39,7 @@ let accounts = null; // js/net/accounts.js
 // TIMES, in milliseconds.
 const LEAVE_MS = 1000; // a game that was joined or cancelled takes this long to leave the list (the row-out animation)
 const COUNTDOWN = 3; // "Starting in 3, 2, 1"
-const REFRESH_MS = 60 * 1000; // the leaderboard, your record and the counts are asked for again this often
+const REFRESH_MS = 5 * 60 * 1000; // server version: 5 min, not 1. The leaderboard, your record and the counts are asked for again this often
 const MATCH_PAGE = "index.html"; // the online match: index.html?match=<id>, the game's own board
 
 const lobby = document.getElementById("lobby");
@@ -261,11 +261,10 @@ function updateTimes() {
 // a joined one moves to the live games, a finished one leaves those.
 // A waiting game whose host hasn't said "still here" for a while (a closed tab) is left out, and so is a match
 // with no move for a long time (both players left).
-function onLobby(all) {
+function onLobby(waiting) {
 	if (!visit) return; // an answer that came after you left the lobby
 	const now = Date.now();
-	const open = all.filter((m) => m.status === "waiting" && now - (net.ms(m.lastSeen) || now) < net.WAITING_GONE_MS);
-	const playing = all.filter((m) => m.status === "playing" && now - (net.ms(m.lastMoveAt) || now) < net.PLAYING_GONE_MS);
+	const open = waiting.filter((m) => now - (net.ms(m.lastSeen) || now) < net.WAITING_GONE_MS);
 
 	for (const m of open) {
 		if (games.has(m.id)) continue;
@@ -284,12 +283,27 @@ function onLobby(all) {
 			mine: m.host.uid === ME.uid,
 		});
 	}
+	// A game that left the open games was joined or cancelled (the lobby doesn't see which any more).
 	for (const game of games.values()) {
 		if (game.leaving || open.some((m) => m.id === game.id)) continue;
-		const joined = playing.find((m) => m.id === game.id);
-		removeGame(game, joined ? `Joined by ${joined.guest.nickname}` : "Cancelled");
+		removeGame(game, "Closed");
 	}
+	updateList();
+}
 
+// THE LIVE GAMES (server version, 2026-12-05): asked for when you open "Watch a game", then every minute while it's
+// open, and every REFRESH_MS otherwise. Not live, so a move no longer costs a read for everyone in the lobby.
+async function refreshLive() {
+	if (!visit || !net) return;
+	let playing;
+	try {
+		playing = await net.liveMatches();
+	} catch (error) {
+		return console.warn("The live games couldn't be loaded:", error);
+	}
+	if (!visit) return; // you left while it was loading
+	const now = Date.now();
+	playing = playing.filter((m) => now - (net.ms(m.lastMoveAt) || now) < net.PLAYING_GONE_MS);
 	for (const m of playing) {
 		const game = liveGames.get(m.id);
 		if (game) {
@@ -304,6 +318,7 @@ function onLobby(all) {
 		removeLiveGame(game, "Over");
 	}
 	updateList();
+	countViewers();
 }
 
 // ---------- Joining and hosting ----------
@@ -523,7 +538,7 @@ function showView(next) {
 	document.getElementById("watch-label").textContent = view === "live" ? "Back to open games" : "Watch a game";
 	document.getElementById("watch-button").classList.toggle("on", view === "live");
 	updateList();
-	if (view === "live") countViewers();
+	if (view === "live") refreshLive();
 }
 
 function toggleView() {
@@ -1127,7 +1142,7 @@ async function refresh() {
 	} catch (error) {
 		console.error("The leaderboard couldn't be loaded:", error);
 	}
-	countViewers();
+	refreshLive();
 }
 
 // How many people watch each live game (only while the live games are on show: each count is a read).
@@ -1361,7 +1376,8 @@ function startLobby(v) {
 	net.here(ME.name).catch(console.error);
 	// Your own finished or left-behind matches are deleted (js/net/online.js, "Cleaning up"): quietly, it's tidying.
 	net.sweepMyOldMatches().then((n) => n && console.log(`Cleared ${n} old match(es).`)).catch((error) => console.warn("Old matches not cleared:", error));
-	v.timers.push(setInterval(() => net.here(ME.name, watching ? watching.game.id : null).catch(console.error), net.HEARTBEAT_MS));
+	v.timers.push(setInterval(() => net.here(ME.name, watching ? watching.game.id : null).catch(console.error), net.PRESENCE_MS));
 	refresh();
 	v.timers.push(setInterval(refresh, REFRESH_MS));
+	v.timers.push(setInterval(() => view === "live" && refreshLive(), 60 * 1000)); // the live games, only while on show
 }
