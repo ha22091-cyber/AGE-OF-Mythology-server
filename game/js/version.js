@@ -7,4 +7,4 @@
 //
 // This number is for people. Online matches don't use it: they compare the rules files' fingerprint
 // (js/net/online.js gameVersion, the small "#813caf25" after the number), which changes by itself.
-export const GAME_VERSION = "2.5";
+export const GAME_VERSION = "2.6";

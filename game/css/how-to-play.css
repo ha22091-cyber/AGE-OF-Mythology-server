@@ -1,12 +1,14 @@
 /*
-  HOW TO PLAY SCREEN (index.html #how-to-play-screen, js/ui/how-to-play.js): brief rules & board guide.
-  Reuses the dark palace backdrop and sand/bronze colors from the Codex and Main Menu.
+  HOW TO PLAY SCREEN (index.html #how-to-play-screen, js/ui/how-to-play.js).
+  Since 2026-12-05 a short illustrated book: the list of pages on the left, one page at a time (a picture and a few
+  short lines), Previous / Next at the bottom. Reuses the dark palace backdrop and sand/bronze colors of the Codex.
+  Cards inside the pages are the game's own cards (css/card.css); here they only get their size (--card-w, --card-h).
 */
 #how-to-play-screen {
 	display: grid;
 	grid-template-rows: auto minmax(0, 1fr) auto;
-	gap: calc(26 * var(--px));
-	padding: calc(28 * var(--px)) calc(64 * var(--px)) calc(20 * var(--px));
+	gap: calc(22 * var(--px));
+	padding: calc(28 * var(--px)) calc(64 * var(--px)) calc(22 * var(--px));
 	background:
 		radial-gradient(ellipse at 50% -10%, rgba(201, 164, 92, 0.2), transparent 55%),
 		radial-gradient(ellipse at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.82) 100%),
@@ -14,6 +16,8 @@
 		url("../assets/backgrounds/codex_palace_hall.jpg") center / cover no-repeat;
 	color: #d2c7b4;
 }
+
+/* ---------- the top line: title, back, codex, sound ---------- */
 
 #how-to-play-top {
 	display: flex;
@@ -56,7 +60,11 @@
 	gap: calc(22 * var(--px));
 }
 
-#how-to-play-codex {
+/* The gold buttons: Open Codex, Previous / Next, and the two on the last page. */
+#how-to-play-codex,
+#htp-prev,
+#htp-next,
+.htp-button {
 	padding: calc(10 * var(--px)) calc(22 * var(--px));
 	border: calc(1.5 * var(--px)) solid #b08a4a;
 	border-radius: calc(8 * var(--px));
@@ -67,70 +75,829 @@
 	cursor: pointer;
 }
 
-#how-to-play-codex:hover {
+#how-to-play-codex:hover,
+#htp-prev:hover:not(:disabled),
+#htp-next:hover,
+.htp-button:hover {
 	box-shadow: 0 0 calc(16 * var(--px)) rgba(201, 164, 92, 0.45);
 	border-color: #e0bb62;
 }
 
-#how-to-play-grid {
+/* ---------- the book: the list of pages, and the page ---------- */
+
+#htp-book {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	grid-template-rows: repeat(2, minmax(0, 1fr));
-	gap: calc(20 * var(--px));
-	align-content: stretch;
+	grid-template-columns: calc(280 * var(--px)) minmax(0, 1fr);
+	gap: calc(26 * var(--px));
+	min-height: 0;
 }
 
-.htp-card {
+#htp-pages {
+	margin: 0;
+	padding: 0;
+	list-style: none;
 	display: flex;
 	flex-direction: column;
-	gap: calc(10 * var(--px));
-	padding: calc(22 * var(--px)) calc(24 * var(--px));
+	gap: calc(6 * var(--px));
+}
+
+#htp-pages li {
+	display: flex;
+	align-items: center;
+	gap: calc(12 * var(--px));
+	padding: calc(11 * var(--px)) calc(14 * var(--px));
+	border-left: calc(3 * var(--px)) solid transparent;
+	border-radius: calc(8 * var(--px));
+	font-size: calc(20 * var(--px));
+	color: #a89a82;
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+
+#htp-pages li:hover {
+	background: rgba(176, 138, 74, 0.1);
+	color: #e6d7b6;
+}
+
+#htp-pages li.current {
+	border-left-color: #e0bb62;
+	background: rgba(176, 138, 74, 0.2);
+	color: #f6e7c4;
+}
+
+#htp-pages li:not(.current) .htp-num {
+	filter: grayscale(0.7) brightness(0.75);
+}
+
+/* A numbered gold disc: the list of pages, the board's legend and boxes, the three choices. */
+.htp-num {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	width: calc(30 * var(--px));
+	height: calc(30 * var(--px));
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff3d6, #c9a45c 70%);
+	box-shadow: inset 0 0 0 calc(1.3 * var(--px)) #6b4b1f;
+	color: #1a120a;
+	font-weight: bold;
+	font-size: calc(16 * var(--px));
+}
+
+#htp-page {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	gap: calc(38 * var(--px));
+	min-height: 0;
+	padding: calc(28 * var(--px)) calc(34 * var(--px));
 	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.35);
 	border-top: calc(3 * var(--px)) solid #b08a4a;
-	border-radius: calc(10 * var(--px));
-	background: rgba(8, 6, 4, 0.72);
+	border-radius: calc(12 * var(--px));
+	background: rgba(8, 6, 4, 0.74);
 	box-shadow: 0 calc(8 * var(--px)) calc(24 * var(--px)) rgba(0, 0, 0, 0.55);
+}
+
+/* The board page: the picture gets more room. */
+#htp-page.wide {
+	grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+}
+
+/* A new page slides in. */
+#htp-page.turn > * {
+	animation: htp-in 0.35s ease-out;
+}
+
+@keyframes htp-in {
+	from {
+		opacity: 0;
+		transform: translateX(calc(14 * var(--px)));
+	}
+}
+
+#htp-visual {
+	display: grid;
+	place-items: center;
+	min-height: 0;
+	min-width: 0;
+}
+
+#htp-text {
+	display: flex;
+	flex-direction: column;
+	gap: calc(14 * var(--px));
+	min-height: 0;
+	overflow: auto;
 }
 
 .htp-step {
 	margin: 0;
-	font-size: calc(14 * var(--px));
+	font-size: calc(15 * var(--px));
 	letter-spacing: calc(2 * var(--px));
 	text-transform: uppercase;
 	color: #b08a4a;
 }
 
-.htp-card h2 {
+#htp-heading {
 	margin: 0;
-	font-size: calc(27 * var(--px));
+	font-size: calc(38 * var(--px));
 	font-weight: normal;
+	line-height: 1.15;
 	color: #f0e2c0;
 }
 
-.htp-card ul {
+#htp-lines {
 	margin: 0;
-	padding-left: calc(20 * var(--px));
+	padding-left: calc(22 * var(--px));
 	display: flex;
 	flex-direction: column;
-	gap: calc(10 * var(--px));
-	font-size: calc(18 * var(--px));
+	gap: calc(14 * var(--px));
+	font-size: calc(22 * var(--px));
 	line-height: 1.45;
 	color: #d6cab6;
 }
 
-.htp-card strong {
+#how-to-play-screen b {
+	color: #f3dca3;
+}
+
+#htp-tip {
+	margin: auto 0 0;
+	padding: calc(12 * var(--px)) calc(16 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(201, 164, 92, 0.4);
+	border-radius: calc(8 * var(--px));
+	background: rgba(201, 164, 92, 0.12);
+	font-size: calc(19 * var(--px));
+	line-height: 1.4;
+}
+
+/* Small pictures inside the words: the row icons, the gems. */
+.htp-ico {
+	height: 1.35em;
+	vertical-align: middle;
+}
+
+.htp-gem {
+	height: 1.1em;
+	vertical-align: -0.2em;
+}
+
+/* ---------- 1. the goal ---------- */
+
+.htp-goal {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: calc(16 * var(--px));
+}
+
+.htp-round {
+	display: grid;
+	grid-template-columns: calc(120 * var(--px)) 1fr calc(150 * var(--px)) 1fr;
+	align-items: center;
+	row-gap: calc(4 * var(--px));
+	padding: calc(14 * var(--px)) calc(22 * var(--px));
+	border-left: calc(6 * var(--px)) solid #6fa85a;
+	border-radius: calc(12 * var(--px));
+	background: rgba(0, 0, 0, 0.45);
+	font-size: calc(22 * var(--px));
+}
+
+.htp-round.lose {
+	border-left-color: #b3483d;
+}
+
+.htp-round-name {
+	font-size: calc(16 * var(--px));
+	letter-spacing: calc(2 * var(--px));
+	text-transform: uppercase;
+	color: #b08a4a;
+}
+
+.htp-round-side:last-of-type {
+	text-align: right;
+}
+
+.htp-round-score {
+	text-align: center;
+	font-size: calc(40 * var(--px));
+	color: #8d7d63;
+}
+
+#how-to-play-screen .htp-round-score b {
+	color: #b8ab92;
+}
+
+#how-to-play-screen .htp-round-score b.best {
+	color: #f5cf6b;
+}
+
+.htp-gems {
+	display: inline-flex;
+	gap: calc(2 * var(--px));
+}
+
+.htp-gems .htp-gem {
+	height: calc(30 * var(--px));
+}
+
+.htp-round-result {
+	grid-column: 1 / -1;
+	font-size: calc(19 * var(--px));
+	color: #9fd08a;
+}
+
+.htp-round.lose .htp-round-result {
+	color: #e39a8c;
+}
+
+.htp-victory {
+	padding-top: calc(8 * var(--px));
+	text-align: center;
+	font-size: calc(34 * var(--px));
+	color: var(--color-sand);
+}
+
+/* ---------- 2. the board ---------- */
+
+.htp-board {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	border-radius: calc(10 * var(--px));
+	box-shadow: 0 calc(6 * var(--px)) calc(20 * var(--px)) rgba(0, 0, 0, 0.7);
+}
+
+.htp-board-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border-radius: inherit;
+}
+
+.htp-spot {
+	position: absolute;
+	border: calc(2 * var(--px)) solid rgba(255, 214, 120, 0.6);
+	border-radius: calc(6 * var(--px));
+	transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.htp-spot .htp-num {
+	position: absolute;
+	top: calc(-13 * var(--px));
+	left: calc(-13 * var(--px));
+	width: calc(26 * var(--px));
+	height: calc(26 * var(--px));
+	font-size: calc(14 * var(--px));
+}
+
+.htp-spot.bottom .htp-num {
+	top: auto;
+	bottom: calc(-13 * var(--px));
+}
+
+.htp-spot.lit,
+.htp-spot:hover {
+	z-index: 1;
+	border-color: #fff4d0;
+	background: rgba(255, 214, 120, 0.2);
+	box-shadow: 0 0 calc(18 * var(--px)) rgba(255, 214, 120, 0.8);
+}
+
+/* The legend, in the place of the page's lines. */
+#htp-lines:has(.htp-legend) {
+	padding-left: 0;
+	list-style: none;
+	gap: calc(9 * var(--px));
+	font-size: calc(18 * var(--px));
+	line-height: 1.3;
+}
+
+.htp-legend {
+	display: flex;
+	align-items: flex-start;
+	gap: calc(10 * var(--px));
+	padding: calc(3 * var(--px)) calc(6 * var(--px));
+	border-radius: calc(6 * var(--px));
+	cursor: default;
+}
+
+.htp-legend .htp-num {
+	width: calc(26 * var(--px));
+	height: calc(26 * var(--px));
+	font-size: calc(14 * var(--px));
+}
+
+.htp-legend:hover,
+.htp-legend.lit {
+	background: rgba(255, 214, 120, 0.14);
+	color: #fff;
+}
+
+/* ---------- 3. the three rows ---------- */
+
+.htp-rows {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: calc(12 * var(--px));
+}
+
+.htp-row {
+	display: grid;
+	grid-template-columns: calc(70 * var(--px)) calc(160 * var(--px)) 1fr;
+	align-items: center;
+	gap: calc(14 * var(--px));
+	padding: calc(10 * var(--px)) calc(16 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.35);
+	border-radius: calc(10 * var(--px));
+	background: linear-gradient(to bottom, rgba(92, 60, 30, 0.55), rgba(40, 26, 12, 0.65));
+}
+
+.htp-row-total {
+	display: grid;
+	place-items: center;
+	width: calc(58 * var(--px));
+	height: calc(58 * var(--px));
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff3d6, #c9a45c 70%);
+	box-shadow: inset 0 0 0 calc(2 * var(--px)) #6b4b1f;
+	color: #000;
+	font-weight: bold;
+	font-size: calc(28 * var(--px));
+}
+
+.htp-row-name {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(4 * var(--px));
+	font-size: calc(19 * var(--px));
+	color: #f0e2c0;
+}
+
+.htp-row-icon {
+	width: calc(52 * var(--px));
+	height: calc(52 * var(--px));
+}
+
+.htp-row-cards {
+	display: flex;
+	gap: calc(8 * var(--px));
+}
+
+#how-to-play-screen .htp-row-cards .card {
+	--card-w: 92;
+	--card-h: 132;
+}
+
+.htp-row-sum {
+	text-align: right;
+	font-size: calc(26 * var(--px));
+}
+
+#how-to-play-screen .htp-row-sum b {
+	font-size: calc(40 * var(--px));
+	color: #f5cf6b;
+}
+
+/* ---------- 4. reading a card ---------- */
+
+.htp-anatomy {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(44 * var(--px));
+}
+
+/* The labels sit left of the big card, each with a line to its badge. The card is 250 wide and starts 236 from the
+   left; its badges are at 12.5%, 42.5%, 72.5% of its width from the top (css/card.css). */
+.htp-anatomy-main {
+	position: relative;
+	padding-left: calc(236 * var(--px));
+}
+
+#how-to-play-screen .htp-big {
+	--card-w: 250;
+	--card-h: 359;
+}
+
+.htp-callout {
+	position: absolute;
+	left: 0;
+	top: calc((var(--y) * 2.5 - 17) * var(--px));
+	width: calc(240 * var(--px));
+	display: flex;
+	align-items: center;
+	pointer-events: none;
+}
+
+.htp-callout span {
+	flex: none;
+	padding: calc(5 * var(--px)) calc(12 * var(--px));
+	border: calc(1 * var(--px)) solid #c9a45c;
+	border-radius: calc(16 * var(--px));
+	background: rgba(20, 14, 8, 0.92);
+	font-size: calc(18 * var(--px));
+	color: #f3dca3;
+	white-space: nowrap;
+}
+
+.htp-callout::after {
+	content: "";
+	flex: 1;
+	height: calc(2 * var(--px));
+	background: #c9a45c;
+}
+
+.htp-callout-name {
+	--y: 135; /* near the card's bottom, where the name is */
+}
+
+.htp-anatomy-side {
+	display: flex;
+	flex-direction: column;
+	gap: calc(20 * var(--px));
+}
+
+.htp-figure {
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(8 * var(--px));
+}
+
+.htp-figure figcaption {
+	text-align: center;
+	font-size: calc(16 * var(--px));
+	line-height: 1.3;
+	color: #cbbfa9;
+}
+
+#how-to-play-screen .htp-anatomy-side .card {
+	--card-w: 110;
+	--card-h: 158;
+}
+
+/* ---------- 5. your turn ---------- */
+
+.htp-choices {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: calc(18 * var(--px));
+}
+
+.htp-choice {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(10 * var(--px));
+	padding: calc(50 * var(--px)) calc(16 * var(--px)) calc(22 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.4);
+	border-radius: calc(12 * var(--px));
+	background: rgba(0, 0, 0, 0.42);
+	text-align: center;
+}
+
+.htp-choice > .htp-num {
+	position: absolute;
+	top: calc(12 * var(--px));
+	left: calc(12 * var(--px));
+}
+
+.htp-choice-art {
+	height: calc(190 * var(--px));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: calc(10 * var(--px));
+}
+
+#how-to-play-screen .htp-choice-art .card {
+	--card-w: 106;
+	--card-h: 152;
+}
+
+.htp-choice h3 {
+	margin: 0;
+	font-size: calc(26 * var(--px));
 	font-weight: normal;
 	color: #f0e2c0;
 }
 
-.htp-codex-card {
-	border-color: rgba(201, 164, 92, 0.6);
-	background: radial-gradient(circle at top right, rgba(176, 138, 74, 0.16), rgba(8, 6, 4, 0.8));
+.htp-choice p {
+	margin: 0;
+	font-size: calc(18 * var(--px));
+	line-height: 1.4;
+	color: #cbbfa9;
 }
 
-#how-to-play-hint {
+.htp-arrow {
+	font-size: calc(34 * var(--px));
+	color: #e0bb62;
+}
+
+.htp-glow-row {
+	display: grid;
+	place-items: center;
+	width: calc(80 * var(--px));
+	height: calc(110 * var(--px));
+	border: calc(2 * var(--px)) dashed #ffd678;
+	border-radius: calc(8 * var(--px));
+	font-size: calc(17 * var(--px));
+	color: #ffd678;
+	animation: htp-glow 1.4s ease-in-out infinite;
+}
+
+@keyframes htp-glow {
+	50% {
+		box-shadow: 0 0 calc(18 * var(--px)) rgba(255, 214, 120, 0.75);
+		background: rgba(255, 214, 120, 0.12);
+	}
+}
+
+.htp-crown {
+	align-self: flex-end;
+	width: calc(44 * var(--px));
+	margin-left: calc(-34 * var(--px));
+	filter: drop-shadow(0 0 calc(6 * var(--px)) rgba(255, 200, 90, 0.8));
+}
+
+.htp-choice-art:has(.htp-pass) {
+	flex-direction: column;
+}
+
+.htp-pass {
+	padding: calc(12 * var(--px)) calc(40 * var(--px));
+	border: calc(1.5 * var(--px)) solid #c9a45c;
+	border-radius: calc(8 * var(--px));
+	background: rgba(13, 27, 42, 0.85);
+	font-size: calc(26 * var(--px));
+	color: var(--color-sand);
+	animation: htp-glow 1.4s ease-in-out infinite;
+}
+
+.htp-hold {
+	font-size: calc(16 * var(--px));
+	color: #a89a82;
+}
+
+/* ---------- 6. passing ---------- */
+
+.htp-pass-story {
+	width: 100%;
 	display: flex;
+	flex-direction: column;
+	gap: calc(8 * var(--px));
+}
+
+.htp-story-step {
+	padding: calc(14 * var(--px)) calc(20 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.35);
+	border-radius: calc(12 * var(--px));
+	background: rgba(0, 0, 0, 0.42);
+}
+
+.htp-story-title {
+	margin: 0 0 calc(10 * var(--px));
+	font-size: calc(16 * var(--px));
+	letter-spacing: calc(2 * var(--px));
+	text-transform: uppercase;
+	color: #b08a4a;
+}
+
+.htp-duel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: calc(16 * var(--px));
+}
+
+.htp-vs {
+	font-size: calc(24 * var(--px));
+	color: #8d7d63;
+}
+
+.htp-player {
+	position: relative;
+	padding: calc(12 * var(--px)) calc(16 * var(--px));
+	border: calc(2 * var(--px)) solid rgba(176, 138, 74, 0.25);
+	border-radius: calc(10 * var(--px));
+	background: rgba(20, 14, 8, 0.75);
+}
+
+.htp-player.passed {
+	border-color: #e0bb62;
+	box-shadow: 0 0 calc(14 * var(--px)) rgba(224, 187, 98, 0.4);
+}
+
+.htp-player.passed::after {
+	content: "Passed";
+	position: absolute;
+	top: calc(-12 * var(--px));
+	right: calc(12 * var(--px));
+	padding: calc(2 * var(--px)) calc(10 * var(--px));
+	border-radius: calc(10 * var(--px));
+	background: #e0bb62;
+	font-size: calc(14 * var(--px));
+	color: #1a120a;
+}
+
+.htp-player-top {
+	display: flex;
+	align-items: center;
 	justify-content: space-between;
+	font-size: calc(24 * var(--px));
+}
+
+.htp-big-score {
+	display: grid;
+	place-items: center;
+	width: calc(52 * var(--px));
+	height: calc(52 * var(--px));
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, #fff3d6, #c9a45c 70%);
+	color: #000;
+	font-weight: bold;
+	font-size: calc(26 * var(--px));
+}
+
+.htp-fan {
+	display: flex;
+	margin: calc(10 * var(--px)) 0 calc(6 * var(--px));
+	padding-right: calc(16 * var(--px));
+}
+
+#how-to-play-screen .htp-fan .card {
+	--card-w: 46;
+	--card-h: 66;
+	margin-right: calc(-16 * var(--px));
+}
+
+.htp-player-hand {
+	font-size: calc(18 * var(--px));
+}
+
+.htp-player-note {
+	margin: calc(6 * var(--px)) 0 0;
+	font-size: calc(18 * var(--px));
+	line-height: 1.35;
+	color: #e6d7b6;
+}
+
+.htp-down {
+	text-align: center;
+	font-size: calc(22 * var(--px));
+	color: #c9a45c;
+}
+
+.htp-story-end {
+	font-size: calc(20 * var(--px));
+	line-height: 1.45;
+}
+
+/* ---------- 7. special cards ---------- */
+
+.htp-specials {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: calc(14 * var(--px));
+	align-items: start;
+}
+
+#how-to-play-screen .htp-specials .card {
+	--card-w: 128;
+	--card-h: 184;
+}
+
+/* ---------- 8. factions & leaders ---------- */
+
+.htp-factions {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: calc(14 * var(--px));
+}
+
+.htp-faction {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: calc(8 * var(--px));
+	padding: calc(18 * var(--px)) calc(10 * var(--px));
+	border: calc(1 * var(--px)) solid rgba(176, 138, 74, 0.35);
+	border-radius: calc(12 * var(--px));
+	background: rgba(0, 0, 0, 0.42);
+	text-align: center;
+}
+
+.htp-emblem {
+	width: calc(62 * var(--px));
+	height: calc(62 * var(--px));
+}
+
+.htp-faction h3 {
+	margin: 0;
+	white-space: nowrap;
+	font-size: calc(21 * var(--px));
+	font-weight: normal;
+	color: #f0e2c0;
+}
+
+.htp-perk {
+	margin: 0;
+	min-height: 2.6em;
+	font-size: calc(16 * var(--px));
+	line-height: 1.3;
+	color: #cbbfa9;
+}
+
+.htp-leaders {
+	display: flex;
+	gap: calc(8 * var(--px));
+	margin-top: calc(4 * var(--px));
+}
+
+#how-to-play-screen .htp-leaders .card {
+	--card-w: 96;
+	--card-h: 138;
+}
+
+/* ---------- 9. ready ---------- */
+
+.htp-tips {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: calc(12 * var(--px));
+}
+
+.htp-tip-row {
+	display: flex;
+	align-items: center;
+	gap: calc(18 * var(--px));
+	padding: calc(14 * var(--px)) calc(20 * var(--px));
+	border-radius: calc(12 * var(--px));
+	background: rgba(0, 0, 0, 0.42);
+	font-size: calc(22 * var(--px));
+	line-height: 1.35;
+}
+
+.htp-tip-ico {
+	flex: none;
+	width: calc(44 * var(--px));
+	text-align: center;
+	font-size: calc(32 * var(--px));
+}
+
+.htp-go {
+	display: flex;
+	justify-content: center;
+	gap: calc(18 * var(--px));
+	margin-top: calc(8 * var(--px));
+}
+
+.htp-button {
+	font-size: calc(22 * var(--px));
+	padding: calc(12 * var(--px)) calc(28 * var(--px));
+}
+
+/* ---------- the bottom line: keys, Previous / Next ---------- */
+
+#how-to-play-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.htp-keys {
 	font-size: calc(16 * var(--px));
 	color: #7d715e;
+}
+
+#htp-buttons {
+	display: flex;
+	align-items: center;
+	gap: calc(18 * var(--px));
+}
+
+#htp-prev:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+
+#htp-next {
+	min-width: calc(150 * var(--px));
+	border-color: #e0bb62;
+	background: linear-gradient(to bottom, rgba(120, 86, 34, 0.95), rgba(46, 31, 12, 0.95));
+}
+
+#htp-counter {
+	min-width: calc(60 * var(--px));
+	text-align: center;
+	font-size: calc(18 * var(--px));
+	color: #a89a82;
 }

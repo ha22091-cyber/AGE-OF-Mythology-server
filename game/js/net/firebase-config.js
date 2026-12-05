@@ -9,11 +9,12 @@
 // in the GitHub repository, and fine to paste in the chat.
 //
 // Then open firebase-test.html with Live Server: it checks the connection and says what's missing.
+// SERVER VERSION (2026-12-05): its own Firebase project, aom-server (not the main game's age-of-mythology).
 export const firebaseConfig = {
-	apiKey: "AIzaSyDqa9vvC-K-HP4eV_Q2WHHTVA75FBMP03M",
-	authDomain: "age-of-mythology.firebaseapp.com",
-	projectId: "age-of-mythology",
-	storageBucket: "age-of-mythology.firebasestorage.app",
-	messagingSenderId: "1025494347478",
-	appId: "1:1025494347478:web:47593f17399fd3d6752377",
+	apiKey: "AIzaSyD7IhvFO-fKAPMDixhRXlQ9tkRY9Gsg5nk",
+	authDomain: "aom-server.firebaseapp.com",
+	projectId: "aom-server",
+	storageBucket: "aom-server.firebasestorage.app",
+	messagingSenderId: "1093375032580",
+	appId: "1:1093375032580:web:e4d59bf4a69cb04059a451",
 };

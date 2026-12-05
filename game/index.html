@@ -246,71 +246,28 @@
 				</div>
 			</header>
 
-			<div id="how-to-play-grid">
-				<article class="htp-card">
-					<p class="htp-step">Step 1 · Objective</p>
-					<h2>Win 2 out of 3 rounds</h2>
-					<ul>
-						<li>Each player starts with <strong>2 life gems</strong>.</li>
-						<li>Whoever ends a round with the <strong>higher total score</strong> across all three rows wins that round.</li>
-						<li>Losing a round breaks <strong>1 gem</strong>; a tie breaks 1 gem for both sides (unless a faction perk decides ties).</li>
-					</ul>
-				</article>
-
-				<article class="htp-card">
-					<p class="htp-step">Step 2 · Setup</p>
-					<h2>Deck &amp; starting hand</h2>
-					<ul>
-						<li>Choose <strong>1 Faction</strong> (for its passive perk), <strong>1 Leader</strong> (usable once per match), at least <strong>22 units</strong>, and at most <strong>10 special cards</strong>.</li>
-						<li>A coin toss: whoever wins it chooses who starts. Both players draw <strong>10 cards</strong> and may <strong>redraw up to 2</strong> before Round 1.</li>
-						<li>You do <strong>not</strong> refill your hand between rounds—save cards for Rounds 2 and 3.</li>
-					</ul>
-				</article>
-
-				<article class="htp-card">
-					<p class="htp-step">Step 3 · Board layout</p>
-					<h2>Every corner of the board</h2>
-					<ul>
-						<li><strong>Center rows:</strong> Close combat (front), Ranged (middle), and Siege (back). Row totals and your overall score sit on the left.</li>
-						<li><strong>Left side:</strong> Your <strong>Leader</strong> card, <strong>life gems</strong>, and the shared <strong>Weather box</strong> (max 1 weather per row; hits both sides).</li>
-						<li><strong>Bottom right:</strong> Remaining <strong>Deck</strong> and your <strong>Discard pile</strong> (fallen or used cards).</li>
-					</ul>
-				</article>
-
-				<article class="htp-card">
-					<p class="htp-step">Step 4 · Taking turns</p>
-					<h2>Play, Leader, or Pass</h2>
-					<ul>
-						<li>On your turn, play <strong>1 card</strong> from your hand, click your <strong>Leader</strong> to use its ability once, or <strong>hold Pass (3s)</strong>.</li>
-						<li>Once you pass, your score is locked and your opponent plays alone until they pass or run out of cards.</li>
-						<li>Hold <strong>Give up (3s)</strong> to concede. Online matches have a <strong>3-minute turn limit</strong>.</li>
-					</ul>
-				</article>
-
-				<article class="htp-card">
-					<p class="htp-step">Step 5 · Card basics</p>
-					<h2>Units, specials &amp; inspect</h2>
-					<ul>
-						<li><strong>Units</strong> add their Power to their matching row; <strong>Special cards</strong> alter rows, weather, hands, or graveyards.</li>
-						<li><strong>Legendary</strong> units (gold badge) ignore weather, buffs, horns, and card targeting abilities.</li>
-						<li><strong>Right-click any card</strong> on the board, in hand, or in a discard pile at any time to read who it is and what it does.</li>
-					</ul>
-				</article>
-
-				<article class="htp-card htp-codex-card">
-					<p class="htp-step">Step 6 · Abilities &amp; lore</p>
-					<h2>Need ability details?</h2>
-					<ul>
-						<li>Every card ability, icon, faction perk, and historical/mythological story lives in the <strong>Codex</strong>.</li>
-						<li>Use the Codex's <strong>Cards</strong>, <strong>Abilities</strong>, and <strong>Story</strong> tabs before building a deck or trying a new faction.</li>
-						<li>Click <strong>Open Codex ›</strong> above to browse every faction.</li>
-					</ul>
+			<!-- A short illustrated book (2026-12-05): the list of pages on the left, one page at a time on the right. The
+			     pages themselves (pictures and words) are made in js/ui/how-to-play.js. -->
+			<div id="htp-book">
+				<ol id="htp-pages"></ol>
+				<article id="htp-page">
+					<div id="htp-visual"></div>
+					<div id="htp-text">
+						<p class="htp-step" id="htp-step"></p>
+						<h2 id="htp-heading"></h2>
+						<ul id="htp-lines"></ul>
+						<p id="htp-tip" hidden></p>
+					</div>
 				</article>
 			</div>
 
-			<footer id="how-to-play-hint">
-				<span>Esc back to the menu · right-click any card during a match to inspect it</span>
-				<span>Full ability list &amp; character stories → Codex</span>
+			<footer id="how-to-play-nav">
+				<span class="htp-keys">← → to turn the page · Esc back to the menu</span>
+				<div id="htp-buttons">
+					<button type="button" id="htp-prev">‹ Previous</button>
+					<span id="htp-counter"></span>
+					<button type="button" id="htp-next">Next ›</button>
+				</div>
 			</footer>
 		</section>
 
@@ -721,7 +678,7 @@
 				<button class="menu-item primary" style="--i: 1" data-screen="lobby-screen" data-sign-in data-desc="Sign in, then host a match, join one, or watch one, online.">Multiplayer</button>
 				<div class="menu-divider" style="--i: 2"><i class="mini-star"></i></div>
 				<button class="menu-item" style="--i: 3" data-screen="codex-screen" data-desc="Every card, ability, and character story, faction by faction.">Codex</button>
-				<button class="menu-item" style="--i: 4" data-screen="how-to-play-screen" data-desc="The rules, rounds, and board layout in brief.">How to play</button>
+				<button class="menu-item" style="--i: 4" data-screen="how-to-play-screen" data-desc="New here? Learn the game in 9 short illustrated steps.">How to play</button>
 				<div id="menu-desc"></div>
 			</nav>
 
