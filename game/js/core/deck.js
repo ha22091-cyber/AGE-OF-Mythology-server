@@ -19,7 +19,7 @@ export const DEFAULT_DECK = {
 	name: "Default deck",
 	leader: "scheherazade", // a deck with no faction may use any leader: hot-seat and ?abilities try Scheherazade's tale
 	cards: {
-		archer: 1, geshtinanna: 1, // the last placeholder (2026-12-03), the neutral Geshtinanna and the Arabs' own 20 units: 22 units
+		zarqa_al_yamama: 1, geshtinanna: 1, // the neutral Geshtinanna and 21 Arabs units: 22 units (the placeholder Archer was removed 2026-12-05)
 		hassan_i_sabbah: 1, antarah: 1, abla: 1, war_elephant: 1, abu_nuwas: 1, oraib: 1, manjaniq: 3, arrada: 3,
 		camel_archer: 3, hira_lancers: 3, desert_scout: 1, roc: 1,
 		majnoon: 1, decoy: 1, sandstorm: 2, rain: 1, clear_weather: 1, genie: 1,
@@ -36,7 +36,6 @@ export const STARTER_DECK = {
 	name: "Starter deck",
 	leader: "shahryar", // an Arabs leader since 2026-12-03; every faction now has its own (FACTION_STARTER_LEADERS)
 	cards: {
-		archer: 1, // the last placeholder (2026-12-03): only the Arabs get it
 		decoy: 2, majnoon: 1, clear_weather: 1, three_apples: 1, // The Three Apples: neutral Scorch since 2026-12-03
 	},
 };
@@ -56,7 +55,7 @@ export const FACTION_STARTER_CARDS = {
 	arabs: {
 		hassan_i_sabbah: 1, antarah: 1, abla: 1, war_elephant: 1, abu_nuwas: 1, oraib: 1, manjaniq: 3, arrada: 3,
 		camel_archer: 3, hira_lancers: 3, desert_scout: 1, roc: 1, geshtinanna: 1, jinni_of_the_ring: 1, jafar_vizier: 1, forty_thief: 4, thief_captain: 1, ali_baba: 1, zarqa_al_yamama: 1, sinbad: 1,
-	}, // 30 units (The Three Apples is neutral now, in STARTER_DECK) + Geshtinanna + 1 placeholder Archer = 32
+	}, // 30 units (The Three Apples is neutral now, in STARTER_DECK) + Geshtinanna = 31
 	// Every Monsters unit, the gods too: 26 units (Zhuk x2 since 2026-12-05).
 	monsters: {
 		old_man_of_the_sea: 1, tantal_of_the_marshes: 1, silat: 1, al_saluwa: 1, edimmu: 1, alu: 1, ghoul_corpse_eater: 1,

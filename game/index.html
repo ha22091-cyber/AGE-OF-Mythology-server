@@ -540,14 +540,16 @@
 
 		<!-- The coin toss, before round 1 (js/ui/coin-toss.js). -->
 		<div id="coin-toss" class="overlay" hidden>
-			<h2 id="coin-question">Heads or tails?</h2>
+			<h2 id="coin-question">Turra or Kitba?</h2>
 			<div id="coin">
-				<img class="coin-face heads" src="assets/coin/coin_heads.webp" alt="Heads" draggable="false">
-				<img class="coin-face tails" src="assets/coin/coin_tails.webp" alt="Tails" draggable="false">
+				<img class="coin-face heads" src="assets/coin/coin_heads.webp" alt="Kitba" draggable="false">
+				<img class="coin-face tails" src="assets/coin/coin_tails.webp" alt="Turra" draggable="false">
 			</div>
 			<div class="coin-buttons" id="coin-buttons">
-				<button class="overlay-button" data-call="heads">Heads</button>
-				<button class="overlay-button" data-call="tails">Tails</button>
+				<!-- The Iraqi names for the two sides (Hamza 2026-12-05): turra, the picture (the ziggurat, "tails" in the code),
+				     and kitba, the writing (the cuneiform sign, "heads" in the code). -->
+				<button class="overlay-button" data-call="tails">Turra</button>
+				<button class="overlay-button" data-call="heads">Kitba</button>
 			</div>
 			<!-- The toss's winner chooses who goes first (js/ui/coin-toss.js, askFirstChoice sets the words). -->
 			<div class="coin-buttons" id="first-buttons" hidden>

@@ -37,20 +37,7 @@ export const ROWS = ["close", "ranged", "siege"];
 
 export const CARDS = {
 	// ---------- NEUTRAL UNITS: every faction can use them ----------
-	// PLACEHOLDER (no picture). count 5 so a deck can reach 22 units.
-	archer: {
-		name: "Archer",
-		faction: "neutral",
-		type: "unit",
-		row: "ranged",
-		power: 4,
-		ability: "",
-		group: "",
-		image: "",
-		count: 1,
-		quote: "One breath. One arrow.",
-		onlyFor: ["arabs"], // a placeholder: only the Arabs now, 1 copy (2026-12-03): 20 Arabs units + the neutral Geshtinanna + 1 = 22
-	},
+	// The placeholder Archer (no picture) was removed on 2026-12-05 (Hamza): every faction has 22 units of its own now.
 	// GESHTINANNA (2026-12-03, Hamza: the freeze ability, "for all characters"): Dumuzi's sister, who takes his place in
 	// the underworld for half of every year. NEUTRAL: every faction may use her. Hailstorm (freeze, Hamza's pick
 	// 2026-12-03): every unit now on the ranged and siege rows, on both sides, freezes to power 1. PLACEHOLDER PICTURE: Frederic Leighton, "The Return of Persephone" (1891),

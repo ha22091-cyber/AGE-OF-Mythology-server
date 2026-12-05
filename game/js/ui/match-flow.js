@@ -138,12 +138,12 @@ export async function startMatch(playerDeck) {
 	if (tryAbilities) {
 		putOnTop(game.match.p1.deck, [
 			"enkidu", "water_of_life", "ninkasi_beer", "majnoon",
-			"old_man_of_the_sea", "genie", "sandstorm", "clear_weather", "archer",
+			"old_man_of_the_sea", "genie", "sandstorm", "clear_weather", "camel_archer",
 		]);
 	}
 	// Open index.html?sandstorm to try the weather right away: you're dealt the storm and some ranged units.
 	if (location.search.includes("sandstorm")) {
-		putOnTop(game.match.p1.deck, ["sandstorm", "archer", "archer", "archer", "archer", "archer"]);
+		putOnTop(game.match.p1.deck, ["sandstorm", "camel_archer", "camel_archer", "camel_archer", "manjaniq", "manjaniq"]);
 	}
 	aiLevel = new URLSearchParams(location.search).get("ai") || (Math.random() < 0.5 ? "easy" : "hard");
 	game.view = { me: "p1", op: "p2", seeAll: game.gm };
@@ -153,7 +153,7 @@ export async function startMatch(playerDeck) {
 	waitingGiveUp = null;
 	hideEndScreen();
 	renderBoard(game.match, game.view);
-	const call = await askCoinCall(hotseat ? "Player 1: heads or tails?" : "Heads or tails?");
+	const call = await askCoinCall(hotseat ? "Player 1: Turra or Kitba?" : "Turra or Kitba?");
 	doMove({ type: "coin", seat: "p1", call: call });
 }
 
@@ -350,8 +350,8 @@ function nextCoin() {
 	const match = game.match;
 	// If the call can't go out, the buttons come back (askAgain): otherwise both players would wait forever.
 	if (game.online.seat === "p1") {
-		askCoinCall("Heads or tails?").then((call) => doMove({ type: "coin", seat: "p1", call: call }) || askAgain());
-	} else showCoinWait(`${match.p1.name} is calling heads or tails...`);
+		askCoinCall("Turra or Kitba?").then((call) => doMove({ type: "coin", seat: "p1", call: call }) || askAgain());
+	} else showCoinWait(`${match.p1.name} is calling Turra or Kitba...`);
 }
 
 // WHO GOES FIRST (Hamza, 2026-12-04): the toss's winner chooses. The AI chooses by itself (core/ai.js: it lets you
@@ -840,7 +840,7 @@ function goesFirst(seat) {
 }
 
 function coinText(match) {
-	const side = match.coin === "heads" ? "Heads" : "Tails";
+	const side = match.coin === "heads" ? "Kitba" : "Turra"; // the Iraqi names (Hamza 2026-12-05): kitba, the writing (cuneiform) side; turra, the picture (ziggurat)
 	const winner = match.coinWinner;
 	if (hotseat) return `${side}! ${game.match[winner].name} won the toss.`;
 	if (winner === game.view.me) return `${side}! You won the toss.`;

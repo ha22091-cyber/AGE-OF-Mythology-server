@@ -130,12 +130,13 @@ export const ABILITIES = {
 	// activation, you choose a non-legendary unit on your OPPONENT'S side of the board. This card turns into a copy
 	// of it, on your side, with +2 power, and the copied card's ability happens. The opponent's card stays where it is.
 	// A Legendary Shapeshift (Tantal) keeps its Legendary immunity after the change. Other Shapeshifts can't be picked.
-	// Nobody on their side: nothing happens, the card stays itself.
+	// Units on a row the opponent protected with the Seven-Eyed Bead can't be copied either (Hamza 2026-12-06: "it's
+	// protected"; isShielded, below). Nobody left to copy: nothing happens, the card stays itself.
 	shapeshift: {
 		name: "Shapeshift",
-		description: "Choose a non-legendary unit on your opponent's side: this card turns into a copy of it with +2 power, and its ability happens.",
+		description: "Choose a non-legendary unit on your opponent's side (not on a row the Seven-Eyed Bead protects): this card turns into a copy of it with +2 power, and its ability happens.",
 		onPlay(match, card, seat) {
-			const valid = (c) => isTargetableUnit(c) && c.ability !== "shapeshift";
+			const valid = (c) => isTargetableUnit(c) && c.ability !== "shapeshift" && !isShielded(match, c);
 			const units = ROWS.flatMap((row) => match[other(seat)].rows[row].filter(valid));
 			if (units.length > 0) {
 				match.choice = {
@@ -434,12 +435,12 @@ export const ABILITIES = {
 	},
 
 
-	// SONG OF THE COURT (Oraib, Arabs; Hamza 2026-12-02): Gwent's Dandelion. While she is on a row, every OTHER unit in
+	// SONG OF THE COURT (Layla and Abu Nuwas, Arabs; Hamza 2026-12-02): Gwent's Dandelion. While the card is on a row, every OTHER unit in
 	// that row on her side counts double, like a horn (not herself). It doesn't stack with a horn: double once at most.
 	// The maths is in powerOf.
 	muse: {
 		name: "Song of the Court",
-		description: "Every other unit in this card's row counts double while she is there, like a horn (not on top of one).",
+		description: "Every other unit in this card's row counts double while this card is there, like a horn (not on top of one).", // no "she": Abu Nuwas has it too (Hamza 2026-12-06)
 		onPlay() {},
 	},
 

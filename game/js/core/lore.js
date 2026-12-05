@@ -26,13 +26,6 @@ export const LORE = {
 		fact: "Swords forged in the Islamic world from crucible steel became famous in Europe as 'Damascus' blades, known for the wavy pattern in the metal.",
 		source: "The British Museum's Assyrian galleries (reliefs from Nimrud and Nineveh).",
 	},
-	archer: {
-		who: "A bowman, the soldier who wins a battle before the armies meet.",
-		from: "History · Akkad",
-		story: "The composite bow, made of wood, horn and sinew glued together, was small and powerful. On the Victory Stele of Naram-Sin (around 2250 BC), the Akkadian king climbs a mountain holding his bow, his enemies falling before him. It is one of the oldest pictures of a king as an archer.",
-		fact: "The stele was carried off as war booty to Susa in Iran a thousand years later. Today it is in the Louvre, in Paris.",
-		source: "The Victory Stele of Naram-Sin, Louvre Museum.",
-	},
 
 
 
