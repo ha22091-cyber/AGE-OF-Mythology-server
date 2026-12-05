@@ -62,6 +62,7 @@ export const FACTION_STARTER_CARDS = {
 		girtablilu: 4, humbaba: 1, ghoul_scavenger: 1, ghoul_stalker: 1, ghoul_ravager: 1, ghoul_hunter: 1, shadow_ghoul: 3,
 		kingu: 1, namtar: 1, sebettu_first: 1, sebettu_second: 1, sebettu_third: 1,
 		zhuk: 2, // moved from the Kurds (2026-12-05)
+		ahriman: 1, // 2026-12-06, legendary, no ability yet
 	},
 	// Every Kurds unit (2026-12-02): 23 units (2026-12-05: Zhuk x2 went to the Monsters, Zarathustra and Zamanak came in), so the Kurds need no placeholders.
 	kurds: {

@@ -1000,6 +1000,11 @@ export const LORE = {
 		from: "Folklore and trickster tales · Kurdistan, localized oral accounts (still to be verified)",
 		story: "Zamanak moves with light, darting steps through dark alleys, camps, and contested ground, slipping past watchful eyes where heavier fighters would be spotted immediately. Rather than engaging in prolonged duels, Zamanak targets moments of weakness—lifting supplies, weakening a faltering foe, and funneling that stolen edge straight to an ally in need. In folk accounts, Zamanak represents nimble disruption and quiet opportunism—a small, quick spark that tips the balance in your favor.",
 	},
+	ahriman: {
+		who: "Ahriman / Angra Mainyu (ئەهریمەن · أهريمن): the destructive force and adversary of truth and order in Avestan and Zoroastrian tradition, embodying chaos, decay, and moral opposition within the cosmic struggle.",
+		from: "Mythology and philosophy · Avestan and Zoroastrian tradition",
+		story: "Ahriman, known in Avestan tradition as Angra Mainyu, rises as the relentless counter-force of destruction, Druj (deceit), and unraveling within the cosmic struggle. Where order seeks permanence and harmony, Angra Mainyu presses inward with blight, fracture, and corrosive hostility, testing every stronghold and every champion on the field. His opposition is never a passing whim; it is a foundational current of decay that either sweeps across an entire formation or singles out its mightiest pillar to drag down. Facing him demands vigilance and resolve, for his presence turns stability into vulnerability in an instant.",
+	},
 	zhuk: {
 		who: "Zhuk, a night creature of regional Kurdish folk accounts.",
 		from: "Kurdish folklore (still to be verified)",

@@ -332,7 +332,7 @@ function showAffectedRows(match, card) {
 // burn"): while a Scorch card (the special, or a unit with the skull: Mouth of Kur, Ušumgallu) is picked up or
 // hovered, every card on the board that it would destroy glows red (class doomed, css/board.css). To know exactly
 // which, the move is tried on a COPY of the match: the real match is never touched, so online play is not affected.
-// If the card would only burn itself (it's the strongest), nothing on the board glows.
+// The Mouth of Kur and Ušumgallu never burn themselves (2026-12-06), so they never glow either.
 const SCORCH_ABILITIES = ["scorch", "kur"];
 function showDoomed(game, card) {
 	clearDoomed();

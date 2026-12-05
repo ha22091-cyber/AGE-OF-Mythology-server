@@ -55,7 +55,7 @@
 // They're moves like any other, so online both computers can carry them out the same way (each one checks, from
 // Firebase, that the other player really is a Game Master before marking his seat).
 import { ROWS, CARDS } from "./cards.js";
-import { ABILITIES, WISHES, other, powerOf, weatherOn, comeIntoPlay, toDiscard, startOfTurn, isRidden, weakestUnits, sleepers, isTargetableUnit, choicePile } from "./abilities.js";
+import { ABILITIES, WISHES, other, powerOf, weatherOn, comeIntoPlay, toDiscard, startOfTurn, thawFrost, isRidden, weakestUnits, sleepers, isTargetableUnit, choicePile } from "./abilities.js";
 import { createCard } from "./create-card.js";
 import { buildDeck, checkDeck, shuffle, draw, returnToDeck } from "./deck.js";
 import { newSeed, random } from "./random.js";
@@ -320,6 +320,8 @@ export function applyAction(match, action) {
 			gmMove(match, action);
 			break;
 	}
+	// Geshtinanna's frost ends when she has left the board (2026-12-06): her frozen units thaw (abilities.js).
+	thawFrost(match);
 	return true;
 }
 

@@ -1790,6 +1790,22 @@ export const CARDS = {
 		count: 2,
 		quote: "It speaks with your mother's voice. Do not answer.",
 	},
+	// AHRIMAN / ANGRA MAINYU (2026-12-06, Hamza: "make it a legendary for now with a decent amount of power"): from the
+	// Kurdish file (V2), put with the Monsters. Gold (legendary), melee, strength 9 as in the doc. No ability yet: the
+	// doc's "Blight of Angra" may come later. Picture: the doc's picture, cropped.
+	ahriman: {
+		name: "Ahriman",
+		faction: "monsters",
+		type: "unit",
+		row: "close",
+		power: 9,
+		ability: "",
+		group: "",
+		image: "ahriman.jpg",
+		count: 1,
+		legendary: true,
+		quote: "Every edifice of order invites the slow rot of opposition.",
+	},
 	salim_si_tanga: {
 		name: "Salim Si Tanga",
 		faction: "kurds",

@@ -37,8 +37,8 @@ const ABILITY_ICONS = {
 	crimson_flame: "card_ability_witch_hunt.png", // (2026-11-29) the reference's Witch Hunt bonfire
 	possess: "card_ability_possess.png", // (2026-11-29, our own: a hooded spirit)
 	burden: "card_ability_burden.png", // (2026-11-29, our own: a heavy weight, -1)
-	wailing: "card_ability_burden.png", // Wailing Heads (2026-12-02): the same -1 weight, reused (the curse takes points)
-	paralyze: "card_ability_possess.png", // Paralyse (al-Jathoom, 2026-12-03): the hooded spirit, reused (Hamza: reuse icons)
+	wailing: "card_ability_wailing.png", // Wailing Heads (2026-12-06, Hamza: its own icon): the Waq-Waq tree with its wailing heads
+	paralyze: "card_ability_paralyze.png", // Paralyse (2026-12-06, Hamza: its own icon): al-Jathoom crouching on a sleeper
 	freeze: "card_ability_frost.png", // Geshtinanna's frost: Gwent's frost snowflake (2026-12-04, Hamza; Witcher art, replace before publishing)
 	eye: "card_ability_eye.png", // An Eye for an Eye (2026-11-29, our own: Hammurabi's scales)
 	scribe: "card_ability_scribe.png", // Royal Scribe (2026-11-29, our own: a clay tablet and a reed pen)

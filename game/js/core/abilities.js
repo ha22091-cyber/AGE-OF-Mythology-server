@@ -422,13 +422,17 @@ export const ABILITIES = {
 	// (Hamza's pick): every unit NOW on the ranged and siege rows, on BOTH sides, freezes: it counts as power 1, like
 	// weather, until it leaves the board (units played there later are not frozen; Geshtinanna herself isn't).
 	// Clear Weather thaws every frozen unit; so does the Seven-Eyed Bead, on its row. Legendary units don't freeze.
+	// THE FROST NEEDS HER (Hamza 2026-12-06: "if this card is removed from the board, the ability also should be
+	// disabled"): each frozen unit remembers who froze it (frozen = her uid). When she leaves the board (burned by a
+	// Scorch, taken back by a Decoy, ...), every unit she froze thaws at once (isFrozen and thawFrost, below). If she is
+	// lured to the other side she is still on the board, so the frost stays.
 	freeze: {
 		name: "Hailstorm",
-		description: "Every unit now on the ranged and siege rows, on both sides, freezes: it counts as power 1 until it leaves the board. Clear Weather or the Seven-Eyed Bead thaws it.",
+		description: "Every unit now on the ranged and siege rows, on both sides, freezes: it counts as power 1 while this card stays on the board. Clear Weather or the Seven-Eyed Bead thaws it.",
 		onPlay(match, card) {
 			for (const side of ["p1", "p2"]) {
 				for (const row of FREEZE_ROWS) {
-					for (const unit of match[side].rows[row]) if (unit !== card && isTargetableUnit(unit) && !isShielded(match, unit)) unit.frozen = true;
+					for (const unit of match[side].rows[row]) if (unit !== card && isTargetableUnit(unit) && !isShielded(match, unit)) unit.frozen = card.uid;
 				}
 			}
 		},
@@ -664,15 +668,18 @@ export const ABILITIES = {
 
 	// MOUTH OF KUR (Monsters, Hamza 2026-12-02): a UNIT with Gwent's Scorch (like Gwent's unit cards with the skull).
 	// When it's played, the strongest unit on the WHOLE board is destroyed; if several are equally strong, all of them,
-	// on both sides (scorch, below). Legendary units are safe. The Mouth itself is on the board then, so if it's the
-	// strongest it can swallow itself, like in Gwent.
+	// on both sides (scorch, below). Legendary units are safe.
+	// IT NEVER BURNS ITSELF (Hamza 2026-12-06: "the scourge doesn't really work with them"): before, the card was
+	// already on its row and counted too, so with power 6 it was often the strongest unit and swallowed itself (on an
+	// empty board, always): the card just vanished. Now it is left out, like the reference's unit Scorch: the fire
+	// takes the strongest OTHER units. If nothing else is on the board, nothing burns and the card stays.
 	// (Earlier the same day: a Scorch on their side only, then a row-only version: Hamza chose the classic Scorch.)
 	// Its name is "Scorch" since 2026-12-02: Ušumgallu has it too.
 	kur: {
 		name: "Scorch",
-		description: "When played, the strongest unit on the board is destroyed. If several are equally strong, all of them, on both sides.",
-		onPlay(match) {
-			scorch(match);
+		description: "When played, the strongest other unit on the board is destroyed. If several are equally strong, all of them, on both sides. This card never burns itself.",
+		onPlay(match, card) {
+			scorch(match, card);
 		},
 	},
 
@@ -1084,12 +1091,13 @@ export function seeCards(match, seat, count) {
 // SCORCH: the strongest unit on the board goes to its side's discard pile. Several equally strong: all of them.
 // "Strongest" is the power a card counts with right now (weather, bonds, buffs and horns included), and it can
 // be your own card: the fire doesn't take sides. Gives back the cards it destroyed.
-export function scorch(match) {
+// spare (2026-12-06): a card the fire leaves out, the unit that casts it (Mouth of Kur, Ušumgallu): it never burns itself.
+export function scorch(match, spare = null) {
 	const units = []; // every targetable unit on the board: { card, seat, power }
 	for (const seat of ["p1", "p2"]) {
 		for (const row of Object.values(match[seat].rows)) {
 			for (const card of row) {
-				if (isTargetableUnit(card)) units.push({ card: card, seat: seat, power: powerOf(match, card, seat) });
+				if (card !== spare && isTargetableUnit(card)) units.push({ card: card, seat: seat, power: powerOf(match, card, seat) });
 			}
 		}
 	}
@@ -1438,6 +1446,21 @@ function unitCount(match, seat) {
 	return ROWS.reduce((sum, row) => sum + match[seat].rows[row].filter((c) => c.type === "unit").length, 0);
 }
 const FREEZE_ROWS = ["ranged", "siege"]; // Geshtinanna's hailstorm (2026-12-03)
+
+// Is this unit frozen right now? Only while the card that froze it (its uid is in card.frozen) is still on the board,
+// on either side (2026-12-06, Hamza: the frost ends when Geshtinanna is removed).
+export function isFrozen(match, card) {
+	if (!card.frozen) return false;
+	return ["p1", "p2"].some((side) => ROWS.some((row) => match[side].rows[row].some((c) => c.uid === card.frozen)));
+}
+
+// Thaws every unit whose Geshtinanna has left the board. The engine calls it after every move (core/game.js), so a
+// Geshtinanna taken back by a Decoy and played again only freezes what is on the rows then.
+export function thawFrost(match) {
+	for (const side of ["p1", "p2"]) {
+		for (const row of ROWS) for (const c of match[side].rows[row]) if (c.frozen && !isFrozen(match, c)) delete c.frozen;
+	}
+}
 const DOOM_DELAY = 3; // The Three Apples: the doomed unit is destroyed at the start of its owner's 3rd turn (change freely)
 const CURSE_ROW = "siege"; // Wailing Heads: the opponent's row it curses (the row facing the Waq-Waq Tree)
 const CURSE_DELAY = 3; // Wailing Heads: the curse first bites at the start of their 3rd turn after it (2 safe turns; change freely)
@@ -1476,8 +1499,8 @@ export function powerOf(match, card, seat) {
 	const row = match[seat].rows[card.row];
 	// Hanging Gardens in this row: the weather doesn't hurt it (step 1 is skipped).
 	const sheltered = row.some((c) => c.ability === "gardens");
-	// Geshtinanna's frost (card.frozen, 2026-12-03) works like weather on that one card.
-	let power = (weatherOn(match, card.row) || card.frozen) && !sheltered ? Math.min(1, card.power) : card.power;
+	// Geshtinanna's frost (card.frozen, 2026-12-03) works like weather on that one card, while she is on the board.
+	let power = (weatherOn(match, card.row) || isFrozen(match, card)) && !sheltered ? Math.min(1, card.power) : card.power;
 	if (card.ability === "bond") {
 		power *= row.filter((c) => c.ability === "bond" && c.group === card.group).length;
 	}
