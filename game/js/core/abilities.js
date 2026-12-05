@@ -615,7 +615,7 @@ export const ABILITIES = {
 	// goes to YOUR discard pile, like a spy does on the side it lies on.
 	lure: {
 		name: "Lured Away",
-		description: "The weakest unit on your opponent's side comes over to your side, on the same row, and its ability happens for you. If several are equally weak, you pick one. Then Majnoon burns.",
+		description: "The weakest unit on your opponent's side comes over to your side, on the same row, and its ability happens for you (a Spy: its points are yours, your opponent draws the 2 cards). If several are equally weak, you pick one. Then Majnoon burns.",
 		luresWeakest: true, // the move may say which of the equally weak units: { ..., target: its uid }
 		onPlay(match, card, seat, row, target) {
 			const side = other(seat);
@@ -642,8 +642,11 @@ export const ABILITIES = {
 			// draws you 2 cards (and stays on YOUR side: Majnoon walked it over), Draw gives you 1, a Resurrection lets you
 			// choose from your discard pile, Possessed takes from their strongest unit, a lured Old Man climbs on one of
 			// their close-combat units... Only its onPlay runs: the unit is already where it should be.
+			// A LURED SPY works the other way round (Hamza 2026-12-06: "it's kind of overpowered"): a spy's points count
+			// for the side it lies on and the OTHER side draws. It lies on your side now, so you get its points and your
+			// OPPONENT draws the 2 cards.
 			const ability = victim && ABILITIES[victim.ability];
-			if (ability) ability.onPlay(match, victim, seat, victim.row);
+			if (ability) ability.onPlay(match, victim, victim.ability === "spy" ? side : seat, victim.row);
 		},
 	},
 
