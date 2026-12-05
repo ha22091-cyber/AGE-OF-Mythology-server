@@ -949,17 +949,17 @@ export const ABILITIES = {
 	},
 
 	// KING OF URUK (Gilgamesh, Mesopotamia's leader; Hamza 2026-12-02): once per match, two things at once.
-	//   1. Your CLOSE COMBAT row counts double until the round ends, like a horn beside it (leaderHorn, see powerOf).
-	//      It does NOT stack with a horn: a row is doubled once at most, and no horn can be played on that row then.
+	//   1. A Blessing of Battle (our horn card) is placed beside your CLOSE COMBAT row (leaderHorn, below): every unit
+	//      in it counts double until the round ends. Already a horn there: it stays, a row is doubled once at most.
 	//   2. ENKIDU comes straight out of your deck onto your close combat row (if he is still in your deck).
 	// No row or mode to pick: the move is just { type: "leader", seat }.
 	king_of_uruk: {
 		name: "King of Uruk",
-		description: "Your close combat row counts double until the round ends (not on top of a horn), and Enkidu comes out of your deck onto it.",
+		description: "A Blessing of Battle is placed beside your close combat row (every unit in it counts double until the round ends), and Enkidu comes out of your deck onto it.",
 		leaderOnly: true,
 		onPlay(match, card, seat) {
 			const player = match[seat];
-			player.leaderHorn = "close";
+			leaderHorn(match, seat, "close");
 			const enkidu = player.deck.find((c) => c.id === "enkidu");
 			if (enkidu) {
 				player.deck.splice(player.deck.indexOf(enkidu), 1);
@@ -968,17 +968,17 @@ export const ABILITIES = {
 		},
 	},
 
-	// CALL TO WAR (Ishtar, Mesopotamia's second leader; Hamza 2026-12-02): like Gwent's leaders with the Commander's
-	// Horn. Once per match, choose one of YOUR rows: it counts double until the round ends, like a horn beside it
-	// (leaderHorn, see powerOf). Not on a row that already has a horn: a row is doubled once at most.
+	// CALL TO WAR (Ishtar, Mesopotamia's second leader, and Salah ad-Din, the Kurds'; Hamza 2026-12-02): like Gwent's
+	// leaders with the Commander's Horn. Once per match, choose one of YOUR rows with no horn yet: a Blessing of Battle
+	// is placed beside it (leaderHorn, below), so every unit in it counts double until the round ends.
 	// The move: { type: "leader", seat, row: "siege" }. ownRows: the screen and the AI offer the player's three rows.
 	call_to_war: {
 		name: "Call to War",
-		description: "Choose one of your rows: every unit in it counts double until the round ends, like a horn (not on top of one).",
+		description: "Choose one of your rows with no horn: a Blessing of Battle is placed beside it, so every unit in it counts double until the round ends.",
 		leaderOnly: true,
 		ownRows: true,
 		onPlay(match, card, seat, row) {
-			match[seat].leaderHorn = row;
+			leaderHorn(match, seat, row);
 		},
 	},
 
@@ -1230,6 +1230,18 @@ export function isShielded(match, card) {
 		for (const row of match[seat].wards || []) if (match[seat].rows[row].includes(card)) return true;
 	}
 	return false;
+}
+
+// A LEADER'S HORN (Hamza 2026-12-05: a leader that doubles a row has to call our horn card): a NEW Blessing of
+// Battle is put in the slot beside that row, as if it had been played there, so both players see the horn and the
+// card view shows it. It works like any horn (powerOf). It isn't taken from the deck (the reference's leaders do
+// the same, gwent.js leaderHorn), so at the end of the round it just leaves the board: it doesn't go to the discard
+// pile (fromLeader, game.js). A row that already has a horn keeps its own: a row is doubled once at most.
+function leaderHorn(match, seat, row) {
+	if (match[seat].horns[row]) return;
+	const horn = makeCard(match, "inanna_blessing", seat);
+	horn.fromLeader = true;
+	match[seat].horns[row] = horn;
 }
 
 // A new card for the match, from its id in cards.js, numbered like every other card (match.nextUid).
@@ -1497,10 +1509,10 @@ export function powerOf(match, card, seat) {
 	for (const c of [row[at - 1], row[at + 1]]) {
 		if (at !== -1 && c && c.ability === "royal_command") power += 2;
 	}
-	// A horn, or a leader's horn (Gilgamesh on close combat, Ishtar on her chosen row): double, once (no stacking).
+	// A horn (played, or placed by a leader: Gilgamesh, Ishtar, Salah ad-Din): double, once (no stacking).
 	// Oraib's song (muse, like Gwent's Dandelion): the OTHER units in her row double too. Still once at most.
 	const sung = card.ability !== "muse" && match[seat].rows[card.row].some((c) => c.ability === "muse");
-	if (match[seat].horns[card.row] || match[seat].leaderHorn === card.row || sung) power *= 2;
+	if (match[seat].horns[card.row] || sung) power *= 2;
 	return Math.max(0, power + (card.boost || 0));
 }
 

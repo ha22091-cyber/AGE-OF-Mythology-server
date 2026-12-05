@@ -123,7 +123,6 @@ function newPlayer(match, seat, name, deckList) {
 		passed: false,
 		redrawsLeft: REDRAWS, // 0 once the player is done redrawing
 		kept: null, // Monsters' perk: the uid of the unit that stayed on the board from the last round (core/perks.js)
-		leaderHorn: null, // a leader's horn (Gilgamesh: "close", Ishtar: her row): that row counts double until the round ends
 		shapeshiftUsed: false, // Monsters' perk: the once-per-match shapeshift has been used
 	};
 	// Every card remembers whose deck it came from, so a weather card goes back to the right discard pile.
@@ -372,8 +371,8 @@ function canPlayCard(match, player, action) {
 	if (!card) return false;
 	const ability = ABILITIES[card.ability];
 	if (ability && ability.chooseRow) {
-		// Not beside a row that's already doubled: a horn there, or King of Uruk on close combat.
-		return ROWS.includes(action.row) && !player.horns[action.row] && player.leaderHorn !== action.row;
+		// Not beside a row that already has a horn (played, or placed by a leader).
+		return ROWS.includes(action.row) && !player.horns[action.row];
 	}
 	// Agile picks one of its rows; Transformation picks any of the player's rows.
 	if (ability && (ability.rows || ability.targetsOwnRow)) {
@@ -452,7 +451,7 @@ function canUseLeader(match, player, action) {
 	}
 	// Ishtar's Call to War: one of your rows with no horn on it yet.
 	if (ability.ownRows) {
-		return ROWS.includes(action.row) && !player.horns[action.row] && player.leaderHorn !== action.row;
+		return ROWS.includes(action.row) && !player.horns[action.row];
 	}
 	if (ability.modes) {
 		if (!ability.modes[action.mode] || !ROWS.includes(action.row)) return false;
@@ -596,12 +595,12 @@ function nextRound(match) {
 		if (stays) player.rows[stays.row].push(stays);
 		for (const card of leaving) toDiscard(match, card, seat);
 		for (const row of ROWS) {
-			if (player.horns[row]) player.discard.push(player.horns[row]);
+			// A horn goes to the discard pile; one a leader placed (abilities.js leaderHorn) just leaves the board.
+			if (player.horns[row] && !player.horns[row].fromLeader) player.discard.push(player.horns[row]);
 			player.horns[row] = null;
 			player.embers[row] = null;
 		}
 		player.wards = []; // the Seven-Eyed Bead's ward lasts one round
-		player.leaderHorn = null; // a leader's horn lasts one round
 		player.passed = false;
 	}
 	for (const card of match.weather) match[card.owner].discard.push(card);

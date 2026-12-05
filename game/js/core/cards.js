@@ -1596,7 +1596,7 @@ export const CARDS = {
 	},
 	// PAZUZU (2026-12-05, Hamza): the Monsters' second leader, in place of the King of the Jinn (removed, Hamza: "Remove
 	// the other one. Not the red"). King of the Wind Demons: a Sandstorm from your deck is played at once, like
-	// Foltest's fog in Gwent (abilities.js, pazuzu_storm). Picture: Hamza's demon on a sandstorm background.
+	// Foltest's fog in Gwent (abilities.js, pazuzu_storm). Picture: Hamza's painting of him in the sandstorm (2026-12-05).
 	pazuzu: {
 		name: "Pazuzu",
 		faction: "monsters",
